@@ -1,0 +1,6 @@
+{
+  "name": "SANSO SOLAR Uzbekistan",
+  "description": "Quyosh energiyasi va suv isitish tizimlari platformasi - Sanso Solar Uzbekistan",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
