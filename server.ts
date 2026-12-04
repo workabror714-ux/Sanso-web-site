@@ -1821,13 +1821,13 @@ async function startServer() {
       return res.status(401).json({ ok: false });
     }
 
-    // Ack immediately — Telegram retries aggressively on anything but 2xx,
-    // and the actual reply below is fire-and-forget from Telegram's view.
-    res.json({ ok: true });
-
+    // Ack only AFTER the work below finishes: on Vercel the function is
+    // frozen as soon as the response is sent, so replying first silently
+    // dropped the /start and /getid reply messages. Errors are caught and
+    // still answered 2xx so Telegram doesn't retry.
     try {
       const message = req.body?.message;
-      if (!message?.chat?.id) return;
+      if (!message?.chat?.id) return res.json({ ok: true });
 
       const chatId = message.chat.id;
       const text: string = message.text || '';
@@ -1871,6 +1871,7 @@ async function startServer() {
     } catch (err) {
       console.error('[Telegram Webhook Error]', err);
     }
+    res.json({ ok: true });
   });
 
   // Vite Middleware or Static Production Serving
