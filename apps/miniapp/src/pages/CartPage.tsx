@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Minus, Plus, Trash2, ShoppingCart, CheckCircle2, User, Phone as PhoneIcon } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '../context/CartContext';
 import { useMiniData } from '../context/MiniDataContext';
 import { useTelegram } from '../context/TelegramContext';
@@ -42,28 +43,37 @@ export const CartPage: React.FC<CartPageProps> = ({ onBrowse }) => {
 
   if (isSuccess) {
     return (
-      <div className="px-4 pt-16 pb-24 flex flex-col items-center text-center">
-        <div className="w-16 h-16 rounded-full bg-[var(--teal-tint)] flex items-center justify-center mb-4">
-          <CheckCircle2 className="w-8 h-8 text-[var(--teal-dark)]" />
-        </div>
-        <h2 className="text-lg font-extrabold text-[var(--ink)] mb-2">{t('orderReceivedTitle')}</h2>
-        <p className="text-sm text-[var(--muted)] leading-relaxed mb-6 max-w-xs">
+      <div className="flex flex-col items-center px-6 pb-28 pt-24 text-center">
+        <motion.div
+          initial={{ scale: 0, rotate: -90 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+          className="animate-pulse-ring grid h-20 w-20 place-items-center rounded-full bg-[#C8F169] text-[#0E100D]"
+        >
+          <CheckCircle2 className="h-9 w-9" />
+        </motion.div>
+        <h2 className="mt-6 text-[1.6rem] font-normal tracking-[-0.04em] text-white">{t('orderReceivedTitle')}</h2>
+        <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/55">
           {t('orderReceivedMsg', { phone: `+998${phoneDigits}` })}
         </p>
-        <button onClick={onBrowse} className="btn-primary">{t('backToCatalog')}</button>
+        <button onClick={onBrowse} className="mt-8 h-12 rounded-full bg-white px-6 text-sm font-semibold text-[#0E100D]">{t('backToCatalog')}</button>
       </div>
     );
   }
 
   if (lines.length === 0) {
     return (
-      <div className="px-4 pt-16 pb-24 flex flex-col items-center text-center">
-        <div className="w-16 h-16 rounded-full bg-[var(--teal-tint)] flex items-center justify-center mb-4">
-          <ShoppingCart className="w-7 h-7 text-[var(--teal-dark)]" />
-        </div>
-        <h2 className="text-base font-bold text-[var(--ink)] mb-1">{t('cartEmptyTitle')}</h2>
-        <p className="text-sm text-[var(--muted)] mb-6">{t('cartEmptyMsg')}</p>
-        <button onClick={onBrowse} className="btn-primary">{t('viewCatalog')}</button>
+      <div className="flex flex-col items-center px-6 pb-28 pt-24 text-center">
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="animate-float grid h-20 w-20 place-items-center rounded-full border border-white/10 bg-white/5 text-[#C8F169]"
+        >
+          <ShoppingCart className="h-8 w-8" />
+        </motion.div>
+        <h2 className="mt-6 text-[1.5rem] font-normal tracking-[-0.04em] text-white">{t('cartEmptyTitle')}</h2>
+        <p className="mt-2 text-sm text-white/50">{t('cartEmptyMsg')}</p>
+        <button onClick={onBrowse} className="mt-8 h-12 rounded-full bg-[#C8F169] px-6 text-sm font-semibold text-[#0E100D]">{t('viewCatalog')}</button>
       </div>
     );
   }
@@ -116,65 +126,71 @@ export const CartPage: React.FC<CartPageProps> = ({ onBrowse }) => {
     setIsSuccess(true);
   };
 
-  return (
-    <div className="px-4 pt-4 pb-28">
-      <h1 className="text-lg font-extrabold text-[var(--ink)] mb-4">{t('cart')}</h1>
+  const inputCls = 'h-12 w-full rounded-2xl border border-white/10 bg-white/[0.06] pl-11 pr-4 text-sm text-white placeholder:text-white/35 focus:border-[#C8F169] focus:outline-none';
 
-      <div className="flex flex-col gap-2.5 mb-6">
-        {lines.map(({ item, product }) => {
-          const price = formatPrice(product.priceUZS, product.priceUSD);
-          const title = getLoc(product, 'title');
-          return (
-            <div key={product.id} className="card-interactive p-3 flex items-center gap-3">
-              <div className="w-16 h-16 rounded-lg bg-[var(--teal-tint)] shrink-0 flex items-center justify-center overflow-hidden">
-                {product.images?.[0] && <img src={product.images[0]} alt="" className="w-full h-full object-contain p-1.5" decoding="async" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-[var(--ink)] line-clamp-2 leading-snug mb-1">{title}</p>
-                {price && <p className="font-mono-num text-xs font-semibold text-[var(--muted)]">{price}</p>}
-              </div>
-              <div className="flex flex-col items-end gap-1.5 shrink-0">
-                <button onClick={() => removeFromCart(product.id)} className="text-[var(--muted-dark)]">
-                  <Trash2 className="w-4 h-4" />
-                </button>
-                <div className="flex items-center gap-1 bg-[var(--teal-tint)] rounded-md p-0.5">
-                  <button onClick={() => updateQty(product.id, item.qty - 1)} className="w-6 h-6 rounded flex items-center justify-center bg-[var(--surface)]">
-                    <Minus className="w-3 h-3 text-[var(--teal-dark)]" />
-                  </button>
-                  <span className="w-6 text-center font-mono-num font-bold text-xs">{item.qty}</span>
-                  <button onClick={() => updateQty(product.id, item.qty + 1)} className="w-6 h-6 rounded flex items-center justify-center bg-[var(--surface)]">
-                    <Plus className="w-3 h-3 text-[var(--teal-dark)]" />
-                  </button>
+  return (
+    <div className="px-4 pb-28 pt-6">
+      <h1 className="text-[2.6rem] font-normal leading-none tracking-[-0.05em] text-white">{t('cart')}</h1>
+
+      <div className="mt-6 flex flex-col gap-2">
+        <AnimatePresence initial={false}>
+          {lines.map(({ item, product }) => {
+            const price = formatPrice(product.priceUZS, product.priceUSD);
+            const title = getLoc(product, 'title');
+            return (
+              <motion.div
+                key={product.id}
+                layout
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, x: -60 }}
+                className="flex items-center gap-3 rounded-[22px] bg-[#181B16] p-2"
+              >
+                <div className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[16px] bg-[#F2F3EE]">
+                  {product.images?.[0] && <img src={product.images[0]} alt="" className="h-full w-full object-contain p-1.5" decoding="async" />}
                 </div>
-              </div>
-            </div>
-          );
-        })}
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-[13px] font-medium leading-snug text-white">{title}</p>
+                  {price && <p className="mt-1 text-xs font-semibold text-[#C8F169]">{price}</p>}
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-2 pr-1">
+                  <button onClick={() => removeFromCart(product.id)} className="text-white/35" aria-label="Remove">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                  <div className="flex items-center gap-1 rounded-full bg-white/[0.06] p-0.5">
+                    <button onClick={() => updateQty(product.id, item.qty - 1)} className="grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white">
+                      <Minus className="h-3 w-3" />
+                    </button>
+                    <span className="w-5 text-center text-xs font-semibold text-white">{item.qty}</span>
+                    <button onClick={() => updateQty(product.id, item.qty + 1)} className="grid h-7 w-7 place-items-center rounded-full bg-[#C8F169] text-[#0E100D]">
+                      <Plus className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
 
       {totalUZS > 0 && (
-        <div className="flex items-center justify-between px-1 mb-5">
-          <span className="text-sm text-[var(--muted)]">{t('estimatedTotal')}</span>
-          <span className="font-mono-num font-extrabold text-[var(--ink)]">{totalUZS.toLocaleString('ru-RU')} so'm</span>
+        <div className="mt-4 flex items-end justify-between rounded-[22px] border border-white/10 px-4 py-4">
+          <span className="text-xs text-white/50">{t('estimatedTotal')}</span>
+          <span className="text-[1.4rem] font-medium leading-none tracking-[-0.03em] text-[#C8F169]">{totalUZS.toLocaleString('ru-RU')} so'm</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card p-4 flex flex-col gap-3">
-        <p className="text-sm font-bold text-[var(--ink)] mb-1">{t('orderFormTitle')}</p>
+      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2.5 rounded-[26px] bg-[#181B16] p-4">
+        <p className="mb-1 text-[15px] font-medium text-white">{t('orderFormTitle')}</p>
 
         <div className="relative">
-          <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted-dark)]" />
-          <input
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder={t('fullNamePlaceholder')}
-            className="field-input !pl-10"
-          />
+          <User className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+          <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('fullNamePlaceholder')} className={inputCls} />
         </div>
 
         <div className="relative">
-          <PhoneIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted-dark)]" />
-          <span className="absolute left-9 top-1/2 -translate-y-1/2 text-sm font-mono-num text-[var(--muted-dark)] pointer-events-none select-none">+998</span>
+          <PhoneIcon className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+          <span className="pointer-events-none absolute left-10 top-1/2 -translate-y-1/2 select-none text-sm text-white/50">+998</span>
           <input
             type="tel"
             inputMode="numeric"
@@ -182,7 +198,7 @@ export const CartPage: React.FC<CartPageProps> = ({ onBrowse }) => {
             onChange={(e) => setPhoneDigits(e.target.value.replace(/\D/g, '').slice(0, 9))}
             placeholder="90 123 45 67"
             maxLength={9}
-            className="field-input !pl-[4.75rem]"
+            className={`${inputCls} !pl-[5.2rem]`}
           />
         </div>
 
@@ -191,14 +207,19 @@ export const CartPage: React.FC<CartPageProps> = ({ onBrowse }) => {
           onChange={(e) => setComment(e.target.value)}
           placeholder={t('commentPlaceholder')}
           rows={2}
-          className="field-input !pl-4 resize-none"
+          className="w-full resize-none rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#C8F169] focus:outline-none"
         />
 
-        {error && <p className="text-xs font-semibold text-[var(--danger)]">{error}</p>}
+        {error && <p className="text-xs font-semibold text-[#F3917B]">{error}</p>}
 
-        <button type="submit" disabled={isSubmitting} className="btn-primary mt-1 disabled:opacity-60">
-          {isSubmitting ? t('sending') : t('placeOrder')}
-        </button>
+        <motion.button
+          whileTap={{ scale: .97 }}
+          type="submit"
+          disabled={isSubmitting}
+          className="mt-1 flex h-14 items-center justify-center gap-2 rounded-full bg-[#C8F169] text-[15px] font-semibold text-[#0E100D] disabled:opacity-60"
+        >
+          {isSubmitting ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#0E100D]/30 border-t-[#0E100D]" /> : t('placeOrder')}
+        </motion.button>
       </form>
     </div>
   );

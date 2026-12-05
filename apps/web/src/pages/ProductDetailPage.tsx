@@ -6,6 +6,8 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { ProductCard } from '../components/ProductCard';
+import { ArrowButton, FadeUp, SectionHeading } from '../components/ui';
+import { motion, AnimatePresence } from 'motion/react';
 import { Product } from '../types';
 import { useSeo } from '../hooks/useSeo';
 import { generateProductPdf } from '../lib/productPdf';
@@ -86,11 +88,11 @@ const RichDescription: React.FC<{ text: string }> = ({ text }) => {
   flushNumbered();
 
   return (
-    <div className="space-y-3 text-sm">
+    <div className="space-y-3 text-[15px]">
       {blocks.map((b, i) => {
         if (b.kind === 'heading')
           return (
-            <h4 key={i} className="font-bold uppercase tracking-wide text-xs text-[var(--teal-dark)] pt-4 pb-1 border-b border-[var(--border)] first:pt-0">
+            <h4 key={i} className="text-base font-medium tracking-[-0.01em] text-[var(--ink)] pt-5 pb-2 border-b border-[var(--border)] first:pt-0">
               {b.text}
             </h4>
           );
@@ -114,7 +116,7 @@ const RichDescription: React.FC<{ text: string }> = ({ text }) => {
             <ol key={i} className="space-y-3 mt-1">
               {b.items.map((item, j) => (
                 <li key={j} className="flex gap-3 text-[var(--muted)]">
-                  <span className="shrink-0 w-5 h-5 rounded-full bg-[var(--teal)]/10 text-[var(--teal-dark)] text-[10px] font-bold grid place-items-center mt-0.5 border border-[var(--teal)]/20">
+                  <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--lime)] text-[var(--ink)] text-[11px] font-semibold grid place-items-center mt-0.5">
                     {j + 1}
                   </span>
                   <div className="flex-1 min-w-0">
@@ -141,7 +143,7 @@ interface ProductDetailPageProps {
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNavigate, onOpenConsultation }) => {
   const { language, t, getLoc } = useLanguage();
-  const { products, categories } = useData();
+  const { products, categories, settings, isLoading } = useData();
 
   const product = products.find(p => p.slug === slug || p.id === slug);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -192,30 +194,33 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
     jsonLd: productJsonLd,
   });
 
+  if (!product && isLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--paper)] pt-32 pb-20 flex justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--teal)]" />
+      </div>
+    );
+  }
+
   if (!product) {
     return (
-      <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pt-32 pb-20 text-center">
-        <div className="max-w-md mx-auto p-8 card">
-          <h2 className="text-xl font-bold mb-2">
+      <section className="p-2 sm:p-3">
+        <div className="flex min-h-[70vh] flex-col items-center justify-center rounded-[36px] bg-[var(--ink)] px-6 pt-24 text-center text-white">
+          <h2 className="display text-4xl sm:text-5xl">
             {language === 'ru' ? 'Товар не найден' : 'Mahsulot topilmadi'}
           </h2>
-          <p className="text-xs text-[var(--muted)] mb-6">
+          <p className="mt-3 text-sm text-white/55">
             {language === 'ru' ? 'Запрошенный товар не существует или был удален.' : 'Ushbu mahsulot o‘chirilgan yoki mavjud emas.'}
           </p>
-          <button
-            onClick={() => onNavigate('/catalog')}
-            className="btn-primary"
-          >
-            {t('catalog')}
-          </button>
+          <div className="mt-8"><ArrowButton onClick={() => onNavigate('/catalog')}>{t('catalog')}</ArrowButton></div>
         </div>
-      </div>
+      </section>
     );
   }
 
   const category = categories.find(c => c.id === product.categoryId);
   const relatedProducts = products
-    .filter(p => p.id !== product.id && p.categoryId === product.categoryId)
+    .filter(p => p.id !== product.id && p.active !== false && p.categoryId === product.categoryId)
     .slice(0, 3);
 
   const formatPrice = (price: number | null | undefined) => {
@@ -230,7 +235,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
     if (pdfLoading) return;
     setPdfLoading(true);
     try {
-      await generateProductPdf({ product, category, language, getLoc, formatPrice });
+      await generateProductPdf({ product, category, language, getLoc, formatPrice, phone: settings.phone1 });
     } catch (err) {
       console.error('PDF generation failed:', err);
     } finally {
@@ -238,299 +243,239 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
     }
   };
 
+  const images = product.images?.length ? product.images : [];
+  const resetZoom = () => {
+    setZoomActive(false);
+    if (imgRef.current) { imgRef.current.style.transform = ''; imgRef.current.style.transformOrigin = ''; }
+  };
+
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pt-28 pb-20">
-      <div className="sanso-container">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pb-24">
+      {/* ── Dark product hero ── */}
+      <section className="p-2 sm:p-3">
+        <div className="relative overflow-hidden rounded-[28px] bg-[var(--ink)] px-3 pb-3 pt-28 text-white sm:rounded-[36px] sm:px-4 sm:pb-4 sm:pt-32">
+          <div className="pointer-events-none absolute -right-32 -top-32 h-[480px] w-[480px] rounded-full bg-[var(--lime)]/15 blur-[110px]" />
+          <div className="relative mx-auto max-w-[84rem] px-2 sm:px-4">
+            <nav className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-white/50">
+              <button onClick={() => onNavigate('/')} className="hover:text-white">{t('home')}</button>
+              <ChevronRight className="h-3.5 w-3.5" />
+              <button onClick={() => onNavigate('/catalog')} className="hover:text-white">{t('catalog')}</button>
+              {category && (
+                <>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                  <button onClick={() => onNavigate(`/catalog/${category.slug}`)} className="hover:text-white">{getLoc(category, 'name')}</button>
+                </>
+              )}
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="max-w-[220px] truncate text-[var(--lime)] sm:max-w-none">{getLoc(product, 'title')}</span>
+            </nav>
+          </div>
 
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-[var(--muted)] mb-8">
-          <button onClick={() => onNavigate('/')} className="hover:text-[var(--ink)] transition-colors">
-            {t('home')}
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 text-[var(--border-strong)]" />
-          <button onClick={() => onNavigate('/catalog')} className="hover:text-[var(--ink)] transition-colors">
-            {t('catalog')}
-          </button>
-          {category && (
-            <>
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--border-strong)]" />
-              <button
-                onClick={() => onNavigate(`/catalog/${category.slug}`)}
-                className="hover:text-[var(--ink)] transition-colors"
-              >
-                {getLoc(category, 'name')}
-              </button>
-            </>
-          )}
-          <ChevronRight className="w-3.5 h-3.5 text-[var(--border-strong)]" />
-          <span className="text-[var(--teal-dark)] font-bold truncate max-w-[200px] sm:max-w-none">
-            {getLoc(product, 'title')}
-          </span>
-        </div>
-
-        {/* Top Product Hero Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 mb-16">
-
-          {/* Gallery */}
-          <div className="space-y-4">
-            <div
-              className={`relative h-[380px] sm:h-[500px] bg-[var(--teal-tint)] border border-[var(--border)] rounded-[14px] overflow-hidden ${zoomActive ? 'cursor-zoom-out' : 'group cursor-zoom-in'}`}
-              onClick={(e) => {
-                if (zoomActive) {
-                  setZoomActive(false);
-                  if (imgRef.current) { imgRef.current.style.transform = ''; imgRef.current.style.transformOrigin = ''; }
-                } else {
+          <div className="relative grid gap-3 lg:grid-cols-[1.1fr_.9fr]">
+            {/* Gallery */}
+            <div className="flex flex-col gap-3">
+              <motion.div
+                initial={{ opacity: 0, scale: .97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: .9, ease: [0.22, 1, 0.36, 1] }}
+                className={`relative h-[380px] overflow-hidden rounded-[24px] bg-[var(--paper)] sm:h-[560px] ${zoomActive ? 'cursor-zoom-out' : 'group cursor-zoom-in'}`}
+                onClick={(e) => {
+                  if (zoomActive) { resetZoom(); return; }
                   const rect = e.currentTarget.getBoundingClientRect();
                   const x = ((e.clientX - rect.left) / rect.width) * 100;
                   const y = ((e.clientY - rect.top) / rect.height) * 100;
                   setZoomActive(true);
                   if (imgRef.current) { imgRef.current.style.transformOrigin = `${x}% ${y}%`; imgRef.current.style.transform = 'scale(2.5)'; }
-                }
-              }}
-              onMouseMove={(e) => {
-                if (!zoomActive || !imgRef.current) return;
-                const rect = e.currentTarget.getBoundingClientRect();
-                const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
-                const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
-                imgRef.current.style.transformOrigin = `${x}% ${y}%`;
-              }}
-              onMouseLeave={() => {
-                if (zoomActive) { setZoomActive(false); if (imgRef.current) { imgRef.current.style.transform = ''; imgRef.current.style.transformOrigin = ''; } }
-              }}
-            >
-              <img
-                ref={imgRef}
-                src={product.images?.[selectedImageIndex] || product.images?.[0] || '/images/products/sanso-bosimsiz-main.png'}
-                alt={getLoc(product, 'title')}
-                className="w-full h-full object-contain object-center p-5 sm:p-8"
-                style={{}}
-              />
-              {!zoomActive && (
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                  <div className="bg-black/40 backdrop-blur-sm rounded-full p-3 shadow-xl">
-                    <ZoomIn className="w-7 h-7 text-white" />
+                }}
+                onMouseMove={(e) => {
+                  if (!zoomActive || !imgRef.current) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+                  const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+                  imgRef.current.style.transformOrigin = `${x}% ${y}%`;
+                }}
+                onMouseLeave={() => { if (zoomActive) resetZoom(); }}
+              >
+                <div className="absolute inset-x-[20%] bottom-10 h-12 rounded-full bg-black/10 blur-2xl" />
+                <AnimatePresence mode="wait">
+                  {images[selectedImageIndex] && (
+                    <motion.img
+                      key={selectedImageIndex}
+                      ref={imgRef}
+                      src={images[selectedImageIndex]}
+                      alt={getLoc(product, 'title')}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      transition={{ duration: .45 }}
+                      className="relative h-full w-full object-contain object-center p-6 transition-transform duration-200 sm:p-10"
+                    />
+                  )}
+                </AnimatePresence>
+                {!zoomActive && (
+                  <div className="pointer-events-none absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-[var(--ink)] text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <ZoomIn className="h-5 w-5" />
                   </div>
+                )}
+                <div className="absolute left-4 top-4 z-10 flex flex-wrap gap-2">
+                  {product.specs?.[0]?.valueUz && <span className="badge !border-transparent">{getLoc(product.specs[0], 'value')}</span>}
+                  <span className={`badge ${product.inStock ? 'badge-teal' : 'badge-amber'}`}>
+                    {product.inStock ? (language === 'ru' ? 'В наличии' : 'Sotuvda mavjud') : (language === 'ru' ? 'Под заказ' : 'Buyurtma asosida')}
+                  </span>
+                </div>
+              </motion.div>
+
+              {images.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto">
+                  {images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => { resetZoom(); setSelectedImageIndex(idx); }}
+                      className={`h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--paper)] p-1 ring-2 transition-all ${selectedImageIndex === idx ? 'ring-[var(--lime)]' : 'opacity-50 ring-transparent hover:opacity-100'}`}
+                    >
+                      <img src={img} alt="" className="h-full w-full rounded-xl object-contain" />
+                    </button>
+                  ))}
                 </div>
               )}
+            </div>
 
-              <div className="absolute top-4 left-4 flex gap-2 z-10">
-                {product.specs?.[0]?.valueUz && (
-                  <span className="badge bg-[var(--surface)] font-mono-num">
-                    {getLoc(product.specs[0], 'value')}
+            {/* Summary */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: .9, delay: .1, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col rounded-[24px] p-4 sm:p-8"
+            >
+              {category && <span className="kicker-dark self-start">{getLoc(category, 'name')}</span>}
+              <h1 className="display mt-5 text-[2rem] sm:text-[2.8rem]">{getLoc(product, 'title')}</h1>
+              {getLoc(product, 'shortDesc') && (
+                <p className="mt-4 text-[15px] leading-relaxed text-white/60">{getLoc(product, 'shortDesc')}</p>
+              )}
+
+              <div className="glass mt-8 rounded-[22px] p-5">
+                <span className="text-xs text-white/50">{language === 'ru' ? 'Цена' : 'Narxi'}</span>
+                <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
+                  <span className="text-[2rem] font-medium leading-none tracking-[-0.04em] text-[var(--lime)] sm:text-[2.4rem]">{formatPrice(product.priceUZS)}</span>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
+                    <CheckCircle2 className="h-4 w-4 text-[var(--lime)]" />
+                    {product.inStock ? (language === 'ru' ? 'В наличии' : 'Mavjud') : (language === 'ru' ? 'Под заказ' : 'Buyurtmaga')}
                   </span>
-                )}
-                <span className={`badge ${product.inStock ? 'badge-teal' : 'badge-amber'}`}>
-                  {product.inStock ? (language === 'ru' ? 'В наличии' : 'Sotuvda mavjud') : (language === 'ru' ? 'Под заказ' : 'Buyurtma berish')}
-                </span>
+                </div>
               </div>
-            </div>
 
-            {/* Thumbnails */}
-            {(product.images?.length || 0) > 1 && (
-              <div className="flex items-center gap-3 overflow-x-auto pb-2">
-                {product.images?.map((img, idx) => (
+              <div className="mt-6 grid gap-3">
+                <ArrowButton variant="lime" size="lg" onClick={() => onOpenConsultation(product)} id={`btn-detail-order-${product.id}`} className="w-full [&>span:first-child]:flex-1 [&>span:first-child]:justify-center">
+                  <ShoppingBag className="mr-2 h-4 w-4" />
+                  {language === 'ru' ? 'Отправить запрос' : 'So‘rov yuborish'}
+                </ArrowButton>
+                <div className="grid gap-3 sm:grid-cols-2">
                   <button
-                    key={idx}
-                    onClick={() => setSelectedImageIndex(idx)}
-                    className={`w-20 h-20 rounded-md overflow-hidden border-2 transition-all flex-shrink-0 ${
-                      selectedImageIndex === idx ? 'border-[var(--teal)]' : 'border-[var(--border)] opacity-60 hover:opacity-100'
-                    }`}
+                    onClick={handleDownloadPdf}
+                    disabled={pdfLoading}
+                    className="btn-secondary-dark w-full disabled:cursor-wait disabled:opacity-70"
+                    id={`btn-detail-pdf-${product.id}`}
                   >
-                    <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
+                    {pdfLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                    <span>{pdfLoading ? (language === 'ru' ? 'Формируется...' : 'Tayyorlanmoqda...') : 'PDF'}</span>
                   </button>
-                ))}
+                  {settings.phone1 && (
+                    <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="btn-secondary-dark w-full">
+                      <Phone className="h-4 w-4 text-[var(--lime)]" />
+                      <span className="font-mono-num">{settings.phone1}</span>
+                    </a>
+                  )}
+                </div>
               </div>
-            )}
+
+              {(product.specs?.length || 0) > 0 && (
+                <div className="mt-auto pt-8">
+                  {product.specs!.slice(0, 4).map((spec, idx) => (
+                    <div key={idx} className="spec-row spec-row-dark">
+                      <span className="spec-row-label">{getLoc(spec, 'key')}</span>
+                      <span className="spec-row-value">{getLoc(spec, 'value')}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
           </div>
-
-          {/* Right Product Summary Info */}
-          <div className="space-y-6">
-
-            <div>
-              <span className="badge badge-amber mb-3">
-                {category ? getLoc(category, 'name') : 'SANSO SOLAR'}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--ink)] tracking-[-0.01em] leading-snug">
-                {getLoc(product, 'title')}
-              </h1>
-              <p className="text-xs sm:text-sm text-[var(--muted)] mt-3 leading-relaxed">
-                {getLoc(product, 'shortDesc')}
-              </p>
-            </div>
-
-            {/* Pricing Box */}
-            <div className="p-5 rounded-[14px] bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between">
-              <div>
-                <span className="text-xs text-[var(--muted)] block font-semibold uppercase tracking-wider">
-                  {language === 'ru' ? 'Официальная цена:' : 'Rasmiy narx:'}
-                </span>
-                <span className="text-2xl sm:text-3xl font-mono-num font-bold text-[var(--amber)] mt-1 block">
-                  {formatPrice(product.priceUZS)}
-                </span>
-              </div>
-
-              <div className="text-right">
-                <span className="text-xs text-[var(--muted)] block font-semibold uppercase tracking-wider">
-                  {language === 'ru' ? 'Статус:' : 'Holati:'}
-                </span>
-                <span className="text-xs text-[var(--teal-dark)] font-bold block mt-1 flex items-center justify-end gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{language === 'ru' ? 'В наличии' : 'Mavjud'}</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Main CTA Buttons */}
-            <div className="space-y-3 pt-2">
-              <button
-                onClick={() => onOpenConsultation(product)}
-                className="btn-primary w-full !min-h-[52px]"
-                id={`btn-detail-order-${product.id}`}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>{language === 'ru' ? 'Отправить запрос' : 'So‘rov yuborish'}</span>
-              </button>
-
-              <button
-                onClick={handleDownloadPdf}
-                disabled={pdfLoading}
-                className="btn-secondary w-full !min-h-[52px] disabled:opacity-70 disabled:cursor-wait"
-                id={`btn-detail-pdf-${product.id}`}
-              >
-                {pdfLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Download className="w-4 h-4" />
-                )}
-                <span>
-                  {pdfLoading
-                    ? (language === 'ru' ? 'Формируется PDF...' : 'PDF tayyorlanmoqda...')
-                    : (language === 'ru' ? 'Скачать PDF о товаре' : 'Mahsulot haqida PDF yuklab olish')}
-                </span>
-              </button>
-
-              <a
-                href="tel:+998903455505"
-                className="w-full min-h-[52px] flex items-center justify-center gap-3 rounded-xl border-2 border-[var(--amber)] py-3 px-4 text-xl sm:text-2xl font-mono-num font-bold text-[var(--amber)] hover:bg-[var(--amber)]/10 transition-all duration-200"
-              >
-                <Phone className="w-5 h-5 shrink-0" />
-                +998 90 345 55 05
-              </a>
-            </div>
-
-
-          </div>
-
         </div>
+      </section>
 
-        {/* Detailed Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 border-t border-[var(--border)] pt-12">
-
-          {/* Main Column */}
-          <div className="lg:col-span-2 space-y-12">
-
-            {/* MAHSULOT HAQIDA */}
-            <section>
-              <h2 className="text-xl font-bold text-[var(--ink)] mb-4 border-l-4 border-[var(--teal)] pl-3">
-                {language === 'ru' ? 'О продукте' : 'Mahsulot haqida'}
-              </h2>
-              <div className="card p-6">
+      {/* ── Details ── */}
+      <div className="sanso-container mt-16 grid gap-4 sm:mt-24 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          {getLoc(product, 'fullDesc') && (
+            <FadeUp>
+              <section className="rounded-[28px] bg-white p-6 sm:p-9">
+                <h2 className="display mb-6 text-[1.8rem] sm:text-[2.2rem]">{language === 'ru' ? 'О продукте' : 'Mahsulot haqida'}</h2>
                 <RichDescription text={getLoc(product, 'fullDesc')} />
-              </div>
-            </section>
-
-            {/* TEXNIK XUSUSIYATLAR */}
-            <section>
-              <h2 className="text-xl font-bold text-[var(--ink)] mb-4 border-l-4 border-[var(--teal)] pl-3">
-                {language === 'ru' ? 'Технические характеристики' : 'Texnik xususiyatlar'}
-              </h2>
-              <div className="card p-6">
+              </section>
+            </FadeUp>
+          )}
+          {(product.specs?.length || 0) > 0 && (
+            <FadeUp i={1}>
+              <section className="rounded-[28px] bg-white p-6 sm:p-9">
+                <h2 className="display mb-4 text-[1.8rem] sm:text-[2.2rem]">{language === 'ru' ? 'Технические характеристики' : 'Texnik xususiyatlar'}</h2>
                 {product.specs?.map((spec, idx) => (
                   <div key={idx} className="spec-row">
                     <span className="spec-row-label">{getLoc(spec, 'key')}</span>
                     <span className="spec-row-value">{getLoc(spec, 'value')}</span>
                   </div>
                 ))}
-              </div>
-            </section>
-
-          </div>
-
-          {/* Right Sidebar: Warranty & Service */}
-          <div className="space-y-6">
-
-            {/* KAFOLAT VA SERVIS */}
-            <div className="card p-6 space-y-4 border-[var(--teal)]/40">
-              <div className="flex items-center gap-3 text-[var(--teal-dark)]">
-                <ShieldCheck className="w-6 h-6" />
-                <h3 className="font-bold text-sm text-[var(--ink)]">
-                  {language === 'ru' ? 'Гарантия и сервис' : 'Kafolat va servis'}
-                </h3>
-              </div>
-              <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
-                {language === 'ru'
-                  ? 'Уточняйте условия гарантии и обслуживания у специалиста Sanso Solar.'
-                  : 'Kafolat va servis shartlarini Sanso Solar mutaxassisidan aniqlashtiring.'
-                }
-              </p>
-              <div className="pt-2">
-                <button
-                  onClick={() => onOpenConsultation(product)}
-                  className="btn-primary w-full"
-                >
-                  {language === 'ru' ? 'Связаться со специалистом' : 'Mutaxassis bilan bog‘lanish'}
-                </button>
-              </div>
-            </div>
-
-            {/* Order info note */}
-            <div className="card p-6 space-y-3">
-              <h4 className="font-bold text-xs uppercase tracking-wider text-[var(--amber)] flex items-center gap-2">
-                <Award className="w-4 h-4" />
-                <span>{language === 'ru' ? 'Представительство в Узбекистане' : "O'zbekistonda vakolatxona"}</span>
-              </h4>
-              <p className="text-xs text-[var(--muted)] leading-relaxed">
-                {language === 'ru'
-                  ? 'SANSO Solar — единственный официальный представитель в Узбекистане. Прямые поставки с завода-производителя.'
-                  : "SANSO Solar — O'zbekistondagi yagona rasmiy vakil. Mahsulotlar to'g'ridan-to'g'ri zavod-ishlab chiqaruvchidan keltiriladi."
-                }
-              </p>
-            </div>
-
-          </div>
-
+              </section>
+            </FadeUp>
+          )}
         </div>
 
-        {/* RELATED PRODUCTS */}
-        {relatedProducts.length > 0 && (
-          <div className="mt-20 border-t border-[var(--border)] pt-12">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-2xl font-extrabold text-[var(--ink)]">
-                {language === 'ru' ? 'Похожие товары в этой категории' : 'O‘xshash mahsulotlar'}
-              </h3>
-              <button
-                onClick={() => onNavigate(`/catalog/${category?.slug || ''}`)}
-                className="text-xs font-bold text-[var(--teal-dark)] hover:text-[var(--teal)] flex items-center gap-1 uppercase tracking-wider"
-              >
-                <span>{language === 'ru' ? 'Смотреть все' : 'Barchasini ko‘rish'}</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+        <div className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+          <FadeUp i={2}>
+            <div className="rounded-[28px] bg-[var(--lime)] p-6 sm:p-7">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--ink)] text-[var(--lime)]"><ShieldCheck className="h-5 w-5" /></span>
+              <h3 className="mt-8 text-[1.4rem] font-medium tracking-[-0.02em]">{language === 'ru' ? 'Гарантия и сервис' : 'Kafolat va servis'}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]/70">
+                {language === 'ru'
+                  ? 'Уточняйте условия гарантии и обслуживания у специалиста SANSO.'
+                  : 'Kafolat va servis shartlarini SANSO mutaxassisidan aniqlashtiring.'}
+              </p>
+              <div className="mt-6">
+                <ArrowButton variant="dark" onClick={() => onOpenConsultation(product)}>
+                  {language === 'ru' ? 'Связаться' : 'Bog‘lanish'}
+                </ArrowButton>
+              </div>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedProducts.map((relProd) => (
-                <ProductCard
-                  key={relProd.id}
-                  product={relProd}
-                  onNavigate={onNavigate}
-                  onOpenLead={(p) => onOpenConsultation(p)}
-                />
-              ))}
+          </FadeUp>
+          <FadeUp i={3}>
+            <div className="rounded-[28px] bg-white p-6 sm:p-7">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--paper)]"><Award className="h-5 w-5" /></span>
+              <h4 className="mt-6 text-[1.1rem] font-medium tracking-[-0.02em]">{language === 'ru' ? 'Официальный представитель' : 'Rasmiy vakil'}</h4>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                {language === 'ru'
+                  ? 'Прямые поставки с завода-производителя.'
+                  : 'Mahsulotlar to‘g‘ridan-to‘g‘ri zavod-ishlab chiqaruvchidan keltiriladi.'}
+              </p>
             </div>
-          </div>
-        )}
-
+          </FadeUp>
+        </div>
       </div>
+
+      {relatedProducts.length > 0 && (
+        <div className="sanso-container mt-24">
+          <SectionHeading
+            kicker={t('relatedProducts')}
+            title={language === 'ru' ? 'Похожие товары' : 'O‘xshash mahsulotlar'}
+            action={<ArrowButton variant="dark" onClick={() => onNavigate(`/catalog/${category?.slug || ''}`)}>{language === 'ru' ? 'Смотреть все' : 'Barchasini ko‘rish'}</ArrowButton>}
+          />
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedProducts.map((relProd, i) => (
+              <FadeUp key={relProd.id} i={i}>
+                <ProductCard product={relProd} onNavigate={onNavigate} onOpenLead={(p) => onOpenConsultation(p)} showSpecs={false} />
+              </FadeUp>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

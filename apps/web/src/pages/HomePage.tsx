@@ -8,7 +8,6 @@ import { ProjectsSection } from '../components/ProjectsSection';
 import { WhySanso } from '../components/WhySanso';
 import { PartnersSection } from '../components/PartnersSection';
 import { ContactSection } from '../components/ContactSection';
-import { Reveal } from '../components/Reveal';
 import { Product } from '../types';
 import { useSeo } from '../hooks/useSeo';
 
@@ -26,16 +25,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenConsultati
   });
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] overflow-hidden">
+    <div className="bg-[var(--paper)] text-[var(--ink)] overflow-x-clip">
       <Hero onNavigate={onNavigate} onOpenConsultation={() => onOpenConsultation(null)} />
-      <Reveal><CategorySection onNavigate={onNavigate} /></Reveal>
-      <Reveal><FeaturedProducts onNavigate={onNavigate} onOpenLead={(prod) => onOpenConsultation(prod)} /></Reveal>
-      <Reveal><AboutSection onNavigate={onNavigate} /></Reveal>
-      <Reveal><ServicesSection onNavigate={onNavigate} onOpenConsultation={() => onOpenConsultation(null)} /></Reveal>
-      <Reveal><ProjectsSection onNavigate={onNavigate} /></Reveal>
-      <Reveal><WhySanso /></Reveal>
-      <Reveal><PartnersSection /></Reveal>
-      <Reveal><ContactSection /></Reveal>
+      <AboutSection onNavigate={onNavigate} />
+      <CategorySection onNavigate={onNavigate} />
+      <FeaturedProducts onNavigate={onNavigate} onOpenLead={(prod) => onOpenConsultation(prod)} />
+      <ServicesSection onNavigate={onNavigate} onOpenConsultation={() => onOpenConsultation(null)} />
+      <ProjectsSection onNavigate={onNavigate} />
+      <WhySanso />
+      <PartnersSection />
+      <ContactSection />
     </div>
   );
 };

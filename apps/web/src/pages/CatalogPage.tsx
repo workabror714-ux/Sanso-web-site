@@ -1,8 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, ChevronRight } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { ProductCard } from '../components/ProductCard';
+import { PageHero } from '../components/PageHero';
 import { Product } from '../types';
 import { useSeo } from '../hooks/useSeo';
 
@@ -14,7 +16,7 @@ interface CatalogPageProps {
 
 export const CatalogPage: React.FC<CatalogPageProps> = ({ categorySlug, onNavigate, onOpenConsultation }) => {
   const { language, t, getLoc } = useLanguage();
-  const { products, categories } = useData();
+  const { products, categories, isLoading } = useData();
 
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string>(categorySlug || 'all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -90,124 +92,101 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ categorySlug, onNaviga
     return list;
   }, [products, categories, selectedCategorySlug, searchQuery, sortBy]);
 
+  const heroImage = activeCategory?.imageUrl || undefined;
+
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pt-28 pb-20">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pb-24">
+      <PageHero
+        kicker={t('catalogKicker')}
+        title={activeCategory ? getLoc(activeCategory, 'name') : t('catalog')}
+        subtitle={activeCategory ? getLoc(activeCategory, 'description') : (language === 'ru' ? 'Напорные, безнапорные и SPLIT-системы SANSO.' : 'SANSO bosimli, bosimsiz va SPLIT tizimlari.')}
+        image={heroImage}
+        crumbs={[
+          { label: t('home'), onClick: () => onNavigate('/') },
+          ...(activeCategory
+            ? [{ label: t('catalog'), onClick: () => { setSelectedCategorySlug('all'); onNavigate('/catalog'); } }, { label: getLoc(activeCategory, 'name') }]
+            : [{ label: t('catalog') }]),
+        ]}
+      />
+
       <div className="sanso-container">
-
-        {/* Breadcrumbs */}
-        <div className="flex items-center gap-2 text-xs text-[var(--muted)] mb-6">
-          <button onClick={() => onNavigate('/')} className="hover:text-[var(--ink)] transition-colors">
-            {t('home')}
-          </button>
-          <ChevronRight className="w-3.5 h-3.5 text-[var(--border-strong)]" />
-          <span className="text-[var(--teal-dark)] font-bold">{t('catalog')}</span>
-          {activeCategory && (
-            <>
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--border-strong)]" />
-              <span className="text-[var(--ink)]">{getLoc(activeCategory, 'name')}</span>
-            </>
-          )}
-        </div>
-
-        {/* Title */}
-        <div className="mb-8">
-          <div className="kicker mb-3">{t('catalogKicker')}</div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--ink)] tracking-[-0.02em]">
-            {activeCategory ? getLoc(activeCategory, 'name') : t('catalog')}
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--muted)] mt-2">
-            {activeCategory
-              ? getLoc(activeCategory, 'description')
-              : (language === 'ru' ? 'Солнечные водонагреватели SANSO: напорные, безнапорные и SPLIT-системы' : 'SANSO quyosh suv isitgichlari: bosimli, bosimsiz va SPLIT tizimlar')}
-          </p>
-        </div>
-
-        {/* Filter / Search Bar */}
-        <div className="card p-4 mb-8 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-
-            {/* Search Input */}
+        {/* Sticky filter bar */}
+        <div className="sticky top-24 z-30 -mt-8 mb-10 rounded-[28px] border border-[var(--border)] bg-white/85 p-3 shadow-[0_20px_50px_-30px_rgba(14,16,13,.4)] backdrop-blur-xl sm:p-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted)] z-10" />
+              <Search className="absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={language === 'ru' ? 'Поиск по названию или характеристикам...' : 'Mahsulot nomi yoki xususiyati bo‘yicha qidiruv...'}
-                className="field-input"
+                placeholder={language === 'ru' ? 'Поиск по названию или характеристикам...' : 'Nomi yoki xususiyati bo‘yicha qidiruv...'}
+                className="field-input !bg-[var(--paper)] !border-transparent focus:!border-[var(--ink)]"
               />
             </div>
-
-            {/* Sort options */}
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-[var(--muted)] font-semibold whitespace-nowrap">{language === 'ru' ? 'Сортировка:' : 'Saralash:'}</span>
-              <select
-                value={sortBy}
-                onChange={(e: any) => setSortBy(e.target.value)}
-                className="px-3 py-2 text-xs bg-[var(--surface)] border border-[var(--border)] rounded-md text-[var(--ink)] focus:outline-none focus:border-[var(--teal)] cursor-pointer"
-              >
-                <option value="featured">{language === 'ru' ? 'Популярные' : 'Ommabop'}</option>
-                <option value="price_asc">{language === 'ru' ? 'Сначала дешевле' : 'Arzonroq'}</option>
-                <option value="price_desc">{language === 'ru' ? 'Сначала дороже' : 'Qimmatroq'}</option>
-                <option value="newest">{language === 'ru' ? 'Новинки' : 'Yangi kelganlar'}</option>
-              </select>
-            </div>
-
-          </div>
-
-          {/* Categories Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <button
-              onClick={() => setSelectedCategorySlug('all')}
-              className={`px-4 py-2 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border ${
-                selectedCategorySlug === 'all'
-                  ? 'bg-[var(--teal)] border-[var(--teal)] text-white'
-                  : 'bg-[var(--surface)] border-[var(--border)] text-[var(--muted)] hover:border-[var(--teal)] hover:text-[var(--ink)]'
-              }`}
+            <select
+              value={sortBy}
+              onChange={(e: any) => setSortBy(e.target.value)}
+              className="h-12 cursor-pointer rounded-full border border-[var(--border)] bg-white px-5 text-sm text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
             >
-              {language === 'ru' ? 'Все товары' : 'Barcha mahsulotlar'} ({products.length})
-            </button>
-
-            {categories.map((cat) => {
-              const isSelected = selectedCategorySlug === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategorySlug(cat.slug)}
-                  className={`px-4 py-2 rounded-md text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border ${
-                    isSelected
-                      ? 'bg-[var(--teal)] border-[var(--teal)] text-white'
-                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--muted)] hover:border-[var(--teal)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {getLoc(cat, 'name')}
-                </button>
-              );
-            })}
+              <option value="featured">{language === 'ru' ? 'Популярные' : 'Ommabop'}</option>
+              <option value="price_asc">{language === 'ru' ? 'Сначала дешевле' : 'Arzonroq'}</option>
+              <option value="price_desc">{language === 'ru' ? 'Сначала дороже' : 'Qimmatroq'}</option>
+              <option value="newest">{language === 'ru' ? 'Новинки' : 'Yangi kelganlar'}</option>
+            </select>
           </div>
+
+          {categories.length > 0 && (
+            <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {[{ id: 'all', slug: 'all', label: `${language === 'ru' ? 'Все' : 'Barchasi'} · ${products.filter((p) => p.active !== false).length}` },
+                ...categories.filter((c) => c.active).map((c) => ({ id: c.id, slug: c.slug, label: getLoc(c, 'name') }))].map((c) => {
+                const isSelected = selectedCategorySlug === c.slug || (c.slug !== 'all' && selectedCategorySlug === c.id);
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setSelectedCategorySlug(c.slug)}
+                    className={`relative whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors ${isSelected ? 'text-[var(--ink)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}
+                  >
+                    {isSelected && (
+                      <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-[var(--lime)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+                    )}
+                    <span className="relative z-10">{c.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Product Cards Grid */}
         {filteredProducts.length === 0 ? (
-          <div className="py-20 text-center card p-8">
-            <p className="text-[var(--muted)] text-sm">
-              {language === 'ru' ? 'По вашему запросу ничего не найдено.' : 'So‘rovingiz bo‘yicha mahsulot topilmadi.'}
-            </p>
-          </div>
+          isLoading ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((i) => <div key={i} className="h-[460px] animate-pulse rounded-[28px] bg-white" />)}
+            </div>
+          ) : (
+            <div className="rounded-[28px] bg-white px-6 py-20 text-center">
+              <p className="text-[var(--muted)]">
+                {language === 'ru' ? 'По вашему запросу ничего не найдено.' : 'So‘rovingiz bo‘yicha mahsulot topilmadi.'}
+              </p>
+            </div>
+          )
         ) : (
-          <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {filteredProducts.map((prod) => (
-              <ProductCard
-                key={prod.id}
-                product={prod}
-                onNavigate={onNavigate}
-                onOpenLead={(p) => onOpenConsultation(p)}
-                showSpecs={false}
-              />
-            ))}
-          </div>
+          <motion.div layout className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <AnimatePresence mode="popLayout">
+              {filteredProducts.map((prod) => (
+                <motion.div
+                  key={prod.id}
+                  layout
+                  initial={{ opacity: 0, scale: .94, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: .94 }}
+                  transition={{ duration: .45, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <ProductCard product={prod} onNavigate={onNavigate} onOpenLead={(p) => onOpenConsultation(p)} showSpecs={false} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
-
       </div>
     </div>
   );

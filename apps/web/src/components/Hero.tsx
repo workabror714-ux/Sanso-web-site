@@ -1,360 +1,299 @@
-import React, { Fragment, useRef, useEffect } from 'react';
-import { ArrowRight, Phone } from 'lucide-react';
-import { motion } from 'motion/react';
+import React, { Fragment, useMemo, useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'motion/react';
+import { ArrowUpRight, Play } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
+import { ArrowButton, CountUp, SunMark } from './ui';
 
 interface HeroProps {
   onNavigate: (path: string) => void;
   onOpenConsultation: () => void;
 }
 
-// ── Grid constants ─────────────────────────────────────────────────────────
-const CELL = 86;
-const GAP  = 5;
-const STEP = CELL + GAP;   // 91px
-const COLS = 22;            // 22 × 91 = 2002px → covers up to 1920px
-const ROWS = 9;             // 9  × 91 = 819px  → covers hero height + overflow clipped
-const N    = COLS * ROWS;  // 198 cells
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-// Deterministic bar widths per cell
-const BARS: number[][] = Array.from({ length: N }, (_, i) => {
-  const s = i * 37 + 11;
-  return [
-    0.45 + (s % 40) / 100,
-    0.28 + ((s * 3) % 52) / 100,
-    0.62 + ((s * 7) % 28) / 100,
-    0.38 + ((s * 13) % 46) / 100,
-    0.22 + ((s * 19) % 55) / 100,
-  ];
-});
-
-// Pre-seeded base opacity
-// Left cols 0–8 (text area): ultra-faint so text stays readable
-// Right cols 9–21 (product area): more visible
-const BASE = new Float32Array(N);
-([ // [col, row, opacity]
-  // ── left (text) ───────────────────────────────────────────────────────
-  [1,0,0.07],[3,0,0.10],[5,0,0.06],[7,0,0.08],
-  [0,1,0.09],[2,1,0.06],[4,1,0.10],[6,1,0.07],[8,1,0.09],
-  [1,2,0.11],[3,2,0.08],[5,2,0.05],[7,2,0.09],
-  [0,3,0.07],[2,3,0.10],[4,3,0.06],[6,3,0.08],[8,3,0.07],
-  [1,4,0.09],[3,4,0.07],[5,4,0.10],[7,4,0.06],
-  [2,5,0.08],[4,5,0.11],[6,5,0.07],[8,5,0.09],
-  [1,6,0.07],[3,6,0.09],[5,6,0.06],[7,6,0.08],
-  [0,7,0.08],[2,7,0.06],[4,7,0.09],[6,7,0.07],
-  [1,8,0.06],[3,8,0.08],[5,8,0.05],[7,8,0.07],
-  // ── right (product) ───────────────────────────────────────────────────
-  [10,0,0.26],[12,0,0.15],[14,0,0.20],[16,0,0.14],[18,0,0.18],[20,0,0.12],
-  [9,1,0.36],[11,1,0.18],[13,1,0.13],[15,1,0.26],[17,1,0.15],[19,1,0.20],[21,1,0.10],
-  [10,2,0.44],[12,2,0.24],[14,2,0.15],[16,2,0.19],[18,2,0.12],[20,2,0.16],
-  [9,3,0.17],[11,3,0.34],[13,3,0.22],[15,3,0.17],[17,3,0.13],[19,3,0.22],[21,3,0.09],
-  [10,4,0.15],[12,4,0.28],[14,4,0.11],[16,4,0.20],[18,4,0.14],[20,4,0.18],
-  [9,5,0.19],[11,5,0.13],[13,5,0.24],[15,5,0.15],[17,5,0.11],[19,5,0.17],[21,5,0.08],
-  [10,6,0.14],[12,6,0.22],[14,6,0.10],[16,6,0.17],[18,6,0.12],[20,6,0.15],
-  [9,7,0.16],[11,7,0.11],[13,7,0.20],[15,7,0.13],[17,7,0.09],[19,7,0.15],[21,7,0.07],
-  [10,8,0.12],[12,8,0.18],[14,8,0.08],[16,8,0.14],[18,8,0.10],[20,8,0.12],
-] as [number,number,number][]).forEach(([c,r,o]) => { BASE[c + r * COLS] = o; });
-
-// Amber accent cells
-const AMBER = new Set<number>(
-  Array.from({ length: N }, (_, i) => {
-    const col = i % COLS, row = Math.floor(i / COLS);
-    return (col + row) % 6 === 2 ? i : -1;
-  }).filter(i => i >= 0)
+const BigWord: React.FC<{ word: string; delay: number; className?: string }> = ({ word, delay, className = '' }) => (
+  <span className={`inline-flex overflow-hidden pb-[0.14em] ${className}`}>
+    {word.split('').map((ch, i) => (
+      <motion.span
+        key={i}
+        className="inline-block"
+        initial={{ y: '105%', opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 1.1, delay: delay + i * 0.055, ease: EASE }}
+      >
+        {ch}
+      </motion.span>
+    ))}
+  </span>
 );
 
-// ── Component ──────────────────────────────────────────────────────────────
 export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenConsultation }) => {
   const { language, t, getLoc } = useLanguage();
-  const { banners } = useData();
+  const { banners, products, categories } = useData();
   const banner = banners.find((b) => b.active) || banners[0];
 
-  const titleText = getLoc(banner, 'title');
-  const subtitle  = getLoc(banner, 'subtitle') || (language === 'ru'
-    ? 'Солнечные водонагреватели SANSO для дома и бизнеса: напорные, безнапорные и SPLIT-системы.'
-    : 'Uy va biznes uchun SANSO quyosh suv isitgichlari: bosimli, bosimsiz va SPLIT tizimlar.');
+  // Matn faqat admin paneldagi banner'dan keladi -- statik matn yo'q.
+  const titleText = banner ? getLoc(banner, 'title') : '';
+  const subtitle = banner ? getLoc(banner, 'subtitle') : '';
+  const badge = banner ? getLoc(banner, 'badge') : '';
+  const buttonText = banner ? getLoc(banner, 'buttonText') : '';
+  const titleLines = titleText ? titleText.split('\n') : [];
 
-  const titleLines = (titleText && titleText.includes('\n'))
-    ? titleText.split('\n')
-    : language === 'ru'
-      ? ['Горячая вода', 'от солнца', 'каждый день']
-      : ['Quyoshdan', 'issiq suv ', 'har kuni'];
+  const activeProducts = useMemo(() => products.filter((p) => p.active !== false), [products]);
+  const inStockPct = activeProducts.length
+    ? Math.round((activeProducts.filter((p) => p.inStock !== false).length / activeProducts.length) * 100)
+    : 0;
+  const activeCats = categories.filter((c) => c.active).length;
+  const spotlight = activeProducts.find((p) => p.featured) || activeProducts[0];
 
-  // ── Cursor-reactive grid refs ──────────────────────────────────────────
-  const sectionRef  = useRef<HTMLElement>(null);
-  const gridRef     = useRef<HTMLDivElement>(null);
-  const cellRefs    = useRef<(HTMLDivElement | null)[]>([]);
-  const barsRefs    = useRef<(HTMLDivElement | null)[]>([]);
-  const mouse       = useRef({ x: -9999, y: -9999, in: false });
-  const strengths   = useRef(new Float32Array(N));
-  const gridOrigin  = useRef({ x: 0, y: 0 });
-  const rafId       = useRef<number>(0);
+  // Scroll parallax
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.25]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
+  const wordY = useTransform(scrollYProgress, [0, 1], ['0%', '-35%']);
+  const contentOpacity = useTransform(scrollYProgress, [0, .7], [1, 0]);
 
-  useEffect(() => {
-    if (!window.matchMedia('(hover: hover)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Pointer parallax for the giant word
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 60, damping: 18 });
+  const sy = useSpring(my, { stiffness: 60, damping: 18 });
+  const onMove = (e: React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set(((e.clientX - r.left) / r.width - .5) * 24);
+    my.set(((e.clientY - r.top) / r.height - .5) * 14);
+  };
 
-    const section = sectionRef.current;
-    if (!section) return;
-
-    // Cache first cell's position (top-left corner of the actual cell grid)
-    const cacheOrigin = () => {
-      const sr        = section.getBoundingClientRect();
-      const firstCell = cellRefs.current[0];
-      if (!firstCell) return;
-      const cr = firstCell.getBoundingClientRect();
-      gridOrigin.current = { x: cr.left - sr.left, y: cr.top - sr.top };
-    };
-
-    requestAnimationFrame(() => requestAnimationFrame(cacheOrigin));
-
-    const RADIUS   = 310;
-    const LERP_IN  = 0.16;
-    const LERP_OUT = 0.08;
-
-    const tick = () => {
-      const now = performance.now() * 0.001; // seconds
-      const { x: mx, y: my, in: inside } = mouse.current;
-      const { x: gx, y: gy } = gridOrigin.current;
-
-      for (let i = 0; i < N; i++) {
-        const col = i % COLS;
-        const row = Math.floor(i / COLS);
-
-        // ── Idle shimmer ─────────────────────────────────────────────
-        // Each cell has a unique phase so they don't pulse in sync.
-        // Two layers: slow diagonal wave + faster micro-flicker.
-        const phase   = col * 0.31 + row * 0.23 + i * 0.07;
-        const slow    = 0.07 * (0.5 + 0.5 * Math.sin(now * 0.85 + phase));
-        const flicker = 0.04 * (0.5 + 0.5 * Math.sin(now * 3.4  + phase * 1.7));
-        const idle    = slow + flicker; // 0 … 0.11
-
-        const cx = gx + col * STEP + CELL / 2;
-        const cy = gy + row * STEP + CELL / 2;
-
-        const dist   = Math.sqrt((mx - cx) ** 2 + (my - cy) ** 2);
-        const target = inside ? Math.max(0, 1 - dist / RADIUS) : 0;
-
-        const prev = strengths.current[i];
-        const lf   = target > prev ? LERP_IN : LERP_OUT;
-        const s    = prev + (target - prev) * lf;
-        strengths.current[i] = s;
-
-        // cursor strength wins when near; otherwise base + idle shimmer
-        const eff = Math.max(BASE[i] + idle, s);
-
-        const barsEl = barsRefs.current[i];
-        if (barsEl) barsEl.style.opacity = eff.toFixed(3);
-
-        const cellEl = cellRefs.current[i];
-        if (cellEl) {
-          const bAlpha = 0.07 + s * 0.45;
-          const bgA    = eff * 0.09;
-          const sc     = 1 + s * 0.04;
-          cellEl.style.borderColor     = `rgba(4,175,157,${bAlpha.toFixed(3)})`;
-          cellEl.style.backgroundColor = `rgba(4,175,157,${bgA.toFixed(3)})`;
-          cellEl.style.transform       = `scale(${sc.toFixed(4)})`;
-        }
-      }
-
-      rafId.current = requestAnimationFrame(tick);
-    };
-
-    const onMove = (e: MouseEvent) => {
-      const sr = section.getBoundingClientRect();
-      mouse.current = { x: e.clientX - sr.left, y: e.clientY - sr.top, in: true };
-    };
-    const onLeave  = () => { mouse.current.in = false; };
-    const onResize = () => cacheOrigin();
-
-    section.addEventListener('mousemove', onMove, { passive: true });
-    section.addEventListener('mouseleave', onLeave);
-    window.addEventListener('resize', onResize, { passive: true });
-    rafId.current = requestAnimationFrame(tick);
-
-    return () => {
-      section.removeEventListener('mousemove', onMove);
-      section.removeEventListener('mouseleave', onLeave);
-      window.removeEventListener('resize', onResize);
-      cancelAnimationFrame(rafId.current);
-    };
-  }, []);
+  const handleCta = () => {
+    if (banner?.buttonLink) {
+      if (/^https?:\/\//.test(banner.buttonLink)) window.location.href = banner.buttonLink;
+      else onNavigate(banner.buttonLink);
+      return;
+    }
+    onOpenConsultation();
+  };
 
   return (
-    <section
-      ref={sectionRef}
-      id="home"
-      className="scroll-mt-28 relative flex items-center overflow-hidden bg-[var(--ink)] pt-16 lg:pt-14"
-    >
-      {/* ── Background layers ─────────────────────────────────────────── */}
-      <div className="absolute inset-0">
-        {banner?.bgImageUrl && (
-          <img
-            src={banner.bgImageUrl}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-[0.16]"
-          />
-        )}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--ink)_0%,var(--ink)_44%,rgba(16,33,27,.80)_68%,rgba(16,33,27,.96)_100%)]" />
-        <div className="bg-line-grid-dark absolute inset-0 opacity-30" />
+    <section ref={ref} id="home" className="relative p-2 sm:p-3" onMouseMove={onMove}>
+      <div className="relative flex min-h-[calc(100svh-16px)] flex-col overflow-hidden rounded-[28px] bg-[var(--ink)] sm:min-h-[calc(100svh-24px)] sm:rounded-[36px]">
+        {/* ── Background ── */}
+        <motion.div style={{ scale: bgScale, y: bgY }} className="absolute inset-0">
+          {banner?.bgImageUrl ? (
+            <motion.img
+              src={banner.bgImageUrl}
+              alt=""
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.8, ease: EASE }}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(120%_80%_at_70%_10%,#3a4a1c_0%,#151a10_45%,#0b0d09_100%)]">
+              <motion.div
+                animate={{ x: [0, 60, -30, 0], y: [0, -40, 30, 0] }}
+                transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute right-[8%] top-[6%] h-[46vw] max-h-[620px] w-[46vw] max-w-[620px] rounded-full bg-[var(--lime)]/25 blur-[110px]"
+              />
+              <motion.div
+                animate={{ x: [0, -50, 40, 0], y: [0, 30, -20, 0] }}
+                transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute bottom-[-10%] left-[-5%] h-[40vw] w-[40vw] rounded-full bg-[#5f7f1c]/30 blur-[120px]"
+              />
+              <div className="bg-line-grid-dark absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
+            </div>
+          )}
+        </motion.div>
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45)_0%,rgba(0,0,0,0)_28%,rgba(0,0,0,0)_50%,rgba(0,0,0,.72)_100%)]" />
+        <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay" />
 
-        {/* ── Full-bleed cursor-reactive grid (desktop only) ─────────── */}
-        {/* Grid anchored at top-left; overflows right+bottom → clipped by section overflow-hidden */}
-        <div
-          ref={gridRef}
-          className="absolute pointer-events-none hidden lg:grid"
-          style={{
-            left: 0,
-            top: 0,
-            gridTemplateColumns: `repeat(${COLS}, ${CELL}px)`,
-            gridTemplateRows:    `repeat(${ROWS}, ${CELL}px)`,
-            gap: `${GAP}px`,
-          }}
+        {/* ── Giant display word ── */}
+        <motion.div
+          style={{ y: wordY }}
+          className="pointer-events-none relative z-10 mt-[16vh] select-none px-4 sm:mt-[18vh] sm:px-8"
+          aria-hidden
         >
-          {Array.from({ length: N }, (_, i) => {
-            const bars     = BARS[i];
-            const hasAmber = AMBER.has(i);
-            return (
-              <div
-                key={i}
-                ref={el => { cellRefs.current[i] = el; }}
-                style={{
-                  border: '1px solid rgba(4,175,157,0.07)',
-                  borderRadius: 3,
-                  position: 'relative',
-                  backgroundColor: 'transparent',
-                  transformOrigin: 'center',
-                  willChange: 'transform',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  ref={el => { barsRefs.current[i] = el; }}
-                  style={{
-                    position: 'absolute', inset: 0,
-                    padding: '11px 11px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    gap: 5,
-                    opacity: BASE[i],
-                  }}
-                >
-                  {bars.map((w, j) => (
-                    <div
-                      key={j}
-                      style={{
-                        height: j === 2 ? 3 : 2,
-                        width: `${(w * 100).toFixed(1)}%`,
-                        borderRadius: 2,
-                        backgroundColor: (hasAmber && j === 1)
-                          ? 'rgba(251,148,37,0.90)'
-                          : j === 0
-                            ? 'rgba(4,175,157,0.95)'
-                            : j === 2
-                              ? 'rgba(127,216,199,0.80)'
-                              : 'rgba(4,175,157,0.65)',
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+          <motion.div
+            style={{ x: sx, y: sy }}
+            className="display-xl flex items-start justify-center whitespace-nowrap text-[clamp(4.2rem,17.5vw,19rem)] text-white"
+          >
+            <BigWord word="Sanso" delay={.2} />
+            <BigWord word="Solar" delay={.45} className="-mt-[0.12em]" />
+          </motion.div>
+        </motion.div>
 
-        {/* Ambient glow */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 50% 55% at 74% 50%, rgba(4,175,157,0.10) 0%, transparent 70%)' }}
-        />
-      </div>
-
-      {/* ── Hero content ─────────────────────────────────────────────── */}
-      <div className="relative z-10 sanso-container py-7 lg:py-9">
-        <div className="grid lg:grid-cols-[1.02fr_.98fr] items-center gap-8 lg:gap-6">
-          <div className="max-w-3xl">
+        {/* ── Bottom content ── */}
+        <motion.div style={{ opacity: contentOpacity }} className="relative z-20 mt-auto grid gap-8 px-5 pb-6 sm:px-8 sm:pb-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:px-12 lg:pb-12">
+          <div>
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .55, ease: [0.22, 1, 0.36, 1] }}
-              className="kicker-dark mb-5"
+              transition={{ duration: .6, delay: .9, ease: EASE }}
+              className="kicker-dark"
             >
-              {t('heroKicker')}
+              {badge || t('heroKicker')}
             </motion.div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .7, delay: .08, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-white"
-            >
-              {titleLines.map((line, i) => (
-                <Fragment key={i}>
-                  {i > 0 && <br />}
-                  {line}
-                </Fragment>
-              ))}
-            </motion.h1>
+            {titleLines.length > 0 && (
+              <h1 className="display mt-5 text-[clamp(2.1rem,4.6vw,4.4rem)] text-white">
+                {titleLines.map((line, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && <br />}
+                    <span className="inline-block overflow-hidden align-bottom">
+                      <motion.span
+                        className={`inline-block ${i === titleLines.length - 1 && titleLines.length > 1 ? 'text-gradient-fade' : ''}`}
+                        initial={{ y: '110%' }}
+                        animate={{ y: 0 }}
+                        transition={{ duration: .9, delay: 1 + i * .12, ease: EASE }}
+                      >
+                        {line}
+                      </motion.span>
+                    </span>
+                  </Fragment>
+                ))}
+              </h1>
+            )}
 
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .65, delay: .16, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--muted-dark)]"
-            >
-              {subtitle}
-            </motion.p>
+            {subtitle && (
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: .7, delay: 1.25, ease: EASE }}
+                className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/75"
+              >
+                {subtitle}
+              </motion.p>
+            )}
 
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .65, delay: .24, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 flex flex-col sm:flex-row gap-3"
+              transition={{ duration: .7, delay: 1.35, ease: EASE }}
+              className="mt-7 flex flex-wrap items-center gap-3"
             >
-              <button onClick={() => onNavigate(banner?.buttonLink || '/catalog')} className="btn-primary group">
-                <span>{getLoc(banner, 'buttonText') || t('viewProducts')}</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </button>
-              <button onClick={onOpenConsultation} className="btn-secondary-dark">
-                <Phone className="w-4 h-4 text-[var(--amber)]" />
-                <span>{t('freeConsultation')}</span>
+              <ArrowButton size="lg" onClick={handleCta}>
+                {buttonText || (language === 'ru' ? 'Получить консультацию' : 'Konsultatsiya olish')}
+              </ArrowButton>
+              <button onClick={() => onNavigate('/catalog')} className="btn-secondary-dark !hidden !min-h-14 !px-6 backdrop-blur-md sm:!inline-flex">
+                {t('catalog')}
               </button>
             </motion.div>
           </div>
 
-          {/* Product image */}
-          <motion.div
-            initial={{ opacity: 0, x: 30, scale: .96 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 2.4, delay: .22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative min-h-[260px] sm:min-h-[320px] lg:min-h-[360px] flex items-center justify-center pb-4 lg:pb-0"
-          >
-            <div className="relative z-10 w-[76%] sm:w-[70%] lg:w-[80%] drop-shadow-[0_36px_50px_rgba(0,0,0,.6)]">
-              <img
-                src="/images/products/sanso-bosimsiz-main.png"
-                alt="SANSO quyosh suv isitgichi"
-                className="w-full h-auto object-contain"
-              />
-            </div>
+          {/* Glass stat + spotlight cards */}
+          {activeProducts.length > 0 && (
+            <div className="hidden gap-3 sm:grid sm:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:justify-self-end lg:w-full lg:max-w-[620px]">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: .8, delay: 1.3, ease: EASE }}
+                  className="glass-dark rounded-[22px] p-4 sm:p-5"
+                >
+                  <div className="text-[2.1rem] font-medium leading-none tracking-[-0.04em] text-white sm:text-[2.5rem]">
+                    <CountUp value={inStockPct} suffix="%" />
+                  </div>
+                  <p className="mt-2 text-[11px] text-white/60">{language === 'ru' ? 'Моделей в наличии' : 'Modellar sotuvda'}</p>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${inStockPct}%` }}
+                      transition={{ duration: 1.6, delay: 1.6, ease: EASE }}
+                      className="h-full rounded-full bg-white"
+                    />
+                  </div>
+                </motion.div>
 
-            <div className="absolute z-30 right-2 sm:right-6 lg:right-3 bottom-3 sm:bottom-5 lg:bottom-7 max-w-[250px] card-dark px-4 py-3">
-              <div className="flex items-center gap-3">
-                <span className="w-2 h-2 rounded-full bg-[var(--amber)]" />
-                <div>
-                  <p className="text-[9px] uppercase tracking-[.16em] text-[var(--muted-dark)]">SANSO</p>
-                  <p className="text-[11px] sm:text-xs font-semibold text-white">
-                    {language === 'ru' ? 'Солнечные водонагреватели' : 'Quyosh suv isitgichlari'}
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: .8, delay: 1.42, ease: EASE }}
+                  className="glass-dark relative rounded-[22px] p-4 sm:p-5"
+                >
+                  <svg viewBox="0 0 40 22" className="absolute right-4 top-4 h-6 w-11">
+                    <path d="M3 20 A17 17 0 0 1 37 20" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="3.5" strokeLinecap="round" />
+                    <motion.path
+                      d="M3 20 A17 17 0 0 1 37 20"
+                      fill="none"
+                      stroke="var(--lime)"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: Math.min(1, activeCats / Math.max(activeCats, 4)) }}
+                      transition={{ duration: 1.6, delay: 1.7, ease: EASE }}
+                    />
+                  </svg>
+                  <div className="text-[2.1rem] font-medium leading-none tracking-[-0.04em] text-white sm:text-[2.5rem]">
+                    <CountUp value={activeProducts.length} />
+                  </div>
+                  <p className="mt-2 text-[11px] text-white/60">
+                    {language === 'ru' ? `Моделей · ${activeCats} категории` : `Model · ${activeCats} kategoriya`}
                   </p>
-                </div>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: '100%' }}
+                      transition={{ duration: 1.6, delay: 1.75, ease: EASE }}
+                      className="h-full rounded-full bg-[var(--lime)]"
+                    />
+                  </div>
+                </motion.div>
               </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
 
-      <div className="absolute bottom-0 inset-x-0 h-px bg-white/10" />
+              {spotlight && (
+                <motion.button
+                  type="button"
+                  onClick={() => onNavigate(`/product/${spotlight.slug}`)}
+                  initial={{ opacity: 0, y: 40 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: .9, delay: 1.5, ease: EASE }}
+                  className="glass-dark group grid grid-cols-[42%_1fr] gap-3 rounded-[24px] p-2.5 text-left"
+                >
+                  <div className="relative overflow-hidden rounded-[18px] bg-white/90">
+                    {spotlight.images?.[0] && (
+                      <img
+                        src={spotlight.images[0]}
+                        alt={getLoc(spotlight, 'title')}
+                        className="h-full min-h-[150px] w-full object-contain p-2 transition-transform duration-700 group-hover:scale-110"
+                      />
+                    )}
+                    <span className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[var(--ink)]/70 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+                      <Play className="h-4 w-4 fill-current" />
+                    </span>
+                  </div>
+                  <div className="flex min-w-0 flex-col py-2 pr-2">
+                    <p className="line-clamp-3 text-[15px] font-medium leading-snug tracking-[-0.01em] text-white">{getLoc(spotlight, 'title')}</p>
+                    <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-white/55">{getLoc(spotlight, 'shortDesc')}</p>
+                    <div className="mt-auto flex items-center gap-2 pt-3">
+                      <span className="inline-flex h-8 items-center rounded-full bg-white px-3 text-[11px] font-semibold text-[var(--ink)]">{t('details')}</span>
+                      <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[var(--ink)] transition-transform duration-500 group-hover:rotate-45">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </div>
+                </motion.button>
+              )}
+            </div>
+          )}
+        </motion.div>
+
+        {/* Scroll cue */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2 }}
+          className="pointer-events-none absolute bottom-5 left-1/2 z-20 hidden -translate-x-1/2 lg:block"
+        >
+          <div className="flex h-10 w-6 justify-center rounded-full border border-white/30 pt-2">
+            <motion.span
+              animate={{ y: [0, 12, 0], opacity: [1, .2, 1] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              className="h-2 w-1 rounded-full bg-white"
+            />
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 };

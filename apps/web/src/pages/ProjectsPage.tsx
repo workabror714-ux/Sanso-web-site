@@ -1,7 +1,10 @@
 import React from 'react';
-import { MapPin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
+import { PageHero } from '../components/PageHero';
+import { ProjectCard } from '../components/ProjectsSection';
+import { ContactSection } from '../components/ContactSection';
+import { ArrowButton, FadeUp } from '../components/ui';
 import { useSeo } from '../hooks/useSeo';
 
 interface ProjectsPageProps {
@@ -9,9 +12,9 @@ interface ProjectsPageProps {
   onOpenConsultation: () => void;
 }
 
-export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onOpenConsultation }) => {
-  const { language, t, getLoc } = useLanguage();
-  const { projects } = useData();
+export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate, onOpenConsultation }) => {
+  const { language, t } = useLanguage();
+  const { projects, isLoading } = useData();
 
   useSeo({
     title: 'Loyihalar — SANSO солнечный водонагреватель portfoliosi',
@@ -20,75 +23,44 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onOpenConsultation }
     path: '/projects',
   });
 
-  const activeProjects = projects.filter(p => p.active);
+  const activeProjects = projects.filter((p) => p.active);
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pt-28 pb-20">
-      <div className="sanso-container">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      <PageHero
+        kicker={t('portfolioKicker')}
+        title={t('projects')}
+        image={activeProjects[0]?.imageUrl}
+        crumbs={[{ label: t('home'), onClick: () => onNavigate('/') }, { label: t('projects') }]}
+        subtitle={language === 'ru'
+          ? 'Объекты, оснащённые солнечными водонагревателями SANSO.'
+          : 'SANSO quyosh suv isitgichlari o‘rnatilgan obyektlar.'}
+      >
+        <ArrowButton onClick={onOpenConsultation}>{language === 'ru' ? 'Хочу такой же' : 'Menga ham shunday'}</ArrowButton>
+      </PageHero>
 
-        <div className="max-w-3xl mb-12">
-          <div className="kicker">{t('portfolioKicker')}</div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[var(--ink)] tracking-[-0.02em] mt-4">
-            {t('projects')}
-          </h1>
-          <p className="text-sm text-[var(--muted)] mt-3 leading-relaxed">
-            {language === 'ru'
-              ? 'Объекты различной сложности, оснащенные гелиосистемами и солнечными батареями SANSO SOLAR'
-              : 'O‘zbekiston bo‘ylab muvaffaqiyatli topshirilgan quyosh suv isitish va elektr stantsiya obyektlari'}
-          </p>
-        </div>
-
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {activeProjects.map((project) => (
-            <div
-              key={project.id}
-              className="group card-interactive overflow-hidden"
-            >
-              <div className="relative h-56 overflow-hidden border-b border-[var(--border)]">
-                <img
-                  src={project.imageUrl || '/images/products/sanso-showroom-wide.png'}
-                  alt={getLoc(project, 'title')}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 badge bg-[var(--ink)] text-white border-none font-mono-num">
-                  {project.capacity}
-                </div>
-              </div>
-
-              <div className="p-6 space-y-4">
-                <div className="flex items-center gap-3 text-xs text-[var(--muted)] font-semibold">
-                  <span className="flex items-center gap-1 text-[var(--teal-dark)]">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {getLoc(project, 'location') || project.locationUz || 'O‘zbekiston'}
-                  </span>
-                  <span>•</span>
-                  <span className="font-mono-num">{project.capacity}</span>
-                </div>
-
-                <h3 className="text-lg font-extrabold text-[var(--ink)] group-hover:text-[var(--teal-dark)] transition-colors">
-                  {getLoc(project, 'title')}
-                </h3>
-
-                <p className="text-xs text-[var(--muted)] leading-relaxed">
-                  {getLoc(project, 'description')}
-                </p>
-
-                <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted)]">
-                  <span className="font-mono-num">{language === 'ru' ? 'Год' : 'Yil'}: {project.year}</span>
-                  <button
-                    onClick={onOpenConsultation}
-                    className="text-[var(--teal-dark)] font-bold hover:underline"
-                  >
-                    {language === 'ru' ? 'Похожий проект' : 'Shunga o‘xshash loyiha'}
-                  </button>
-                </div>
-              </div>
+      <div className="sanso-container py-16 sm:py-24">
+        {activeProjects.length === 0 ? (
+          isLoading ? (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((i) => <div key={i} className="h-[460px] animate-pulse rounded-[28px] bg-white" />)}
             </div>
-          ))}
-        </div>
-
+          ) : (
+            <div className="rounded-[28px] bg-white px-6 py-20 text-center text-[var(--muted)]">
+              {language === 'ru' ? 'Проекты скоро появятся.' : 'Loyihalar tez orada qo‘shiladi.'}
+            </div>
+          )
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {activeProjects.map((project, i) => (
+              <FadeUp key={project.id} i={i} className={i % 3 === 1 ? 'lg:mt-14' : ''}>
+                <ProjectCard project={project} onClick={onOpenConsultation} />
+              </FadeUp>
+            ))}
+          </div>
+        )}
       </div>
+      <ContactSection />
     </div>
   );
 };

@@ -1,14 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Globe } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Search } from 'lucide-react';
 import { Product } from '@sanso/shared/types';
 import { useMiniData } from '../context/MiniDataContext';
 import { useLanguage } from '../context/LanguageContext';
 import { CategoryChips } from '../components/CategoryChips';
 import { ProductCard } from '../components/ProductCard';
+import { SunMark } from '../../../web/src/components/ui';
 
 interface CatalogPageProps {
   onOpenProduct: (product: Product) => void;
 }
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export const CatalogPage: React.FC<CatalogPageProps> = ({ onOpenProduct }) => {
   const { categories, products, isLoading } = useMiniData();
@@ -24,58 +28,78 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ onOpenProduct }) => {
   }, [products, activeCategory, query, getLoc]);
 
   return (
-    // pb-24 clears the fixed BottomNav (~72px incl. safe-area) so the last
-    // row of products is fully reachable when scrolled to the end.
-    <div className="pb-24">
-      <div className="px-4 pt-4 pb-3 sticky top-0 z-30 bg-[var(--paper)]/95 backdrop-blur border-b border-[var(--border)]">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-9 h-9 rounded-md bg-white border border-[var(--border)] flex items-center justify-center shrink-0 overflow-hidden p-1">
-            <img src="/android-chrome-512x512.png" alt="SANSO" className="w-full h-full object-contain" />
+    // pb-28 clears the floating BottomNav.
+    <div className="pb-28">
+      <div className="relative overflow-hidden px-4 pb-4 pt-4">
+        <motion.div
+          animate={{ x: [0, 30, 0], y: [0, -15, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#C8F169]/20 blur-3xl"
+        />
+
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <SunMark className="h-7 w-7 text-[#C8F169] animate-spin-slow" />
+            <div className="leading-none">
+              <p className="text-[1.2rem] font-medium tracking-[-0.04em] text-white">Sanso</p>
+              <p className="mt-0.5 text-[9px] uppercase tracking-[0.18em] text-white/50">Solar System</p>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-extrabold text-[var(--ink)] leading-tight">SANSO SOLAR</p>
-            <p className="text-[11px] text-[var(--muted)] leading-tight">{t('catalogSubtitle')}</p>
+          <div className="flex rounded-full border border-white/10 bg-white/5 p-1">
+            {(['uz', 'ru'] as const).map((l) => (
+              <button
+                key={l}
+                onClick={() => setLanguage(l)}
+                className={`relative rounded-full px-3 py-1 text-[11px] font-semibold uppercase ${language === l ? 'text-[#0E100D]' : 'text-white/60'}`}
+              >
+                {language === l && <motion.span layoutId="bot-lang" className="absolute inset-0 rounded-full bg-white" />}
+                <span className="relative">{l}</span>
+              </button>
+            ))}
           </div>
-          {/* Quick language toggle so switching doesn't require a trip to
-              Profile — full picker still lives there too. */}
-          <button
-            onClick={() => setLanguage(language === 'ru' ? 'uz' : 'ru')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] shrink-0"
-            aria-label={t('language')}
-          >
-            <Globe className="w-3.5 h-3.5 text-[var(--teal-dark)]" />
-            <span className="text-[11px] font-bold uppercase text-[var(--ink)]">{language}</span>
-          </button>
         </div>
 
-        <div className="relative mb-3">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted-dark)]" />
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: .7, ease: EASE }}
+          className="relative mt-7 text-[2.6rem] font-normal leading-[.95] tracking-[-0.05em] text-white"
+        >
+          {t('catalog')}
+        </motion.h1>
+        <p className="relative mt-2 text-[13px] text-white/50">{t('catalogSubtitle')}</p>
+
+        <div className="relative mt-5">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="field-input !pl-10"
+            className="h-12 w-full rounded-full border border-white/10 bg-white/[0.06] pl-11 pr-4 text-sm text-white placeholder:text-white/35 focus:border-[#C8F169] focus:outline-none"
           />
         </div>
+      </div>
 
+      <div className="sticky top-0 z-30 bg-[#0E100D]/90 px-4 py-2 backdrop-blur-xl">
         <CategoryChips categories={categories} active={activeCategory} onChange={setActiveCategory} />
       </div>
 
-      <div className="px-4 pt-4">
+      <div className="px-4 pt-3">
         {isLoading && products.length === 0 ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-[4/5] rounded-[14px] bg-[var(--teal-tint)] animate-pulse" />
+              <div key={i} className="aspect-[4/5] animate-pulse rounded-[24px] bg-[#181B16]" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16">
-            <p className="text-sm text-[var(--muted)]">{t('noProducts')}</p>
+          <div className="py-16 text-center">
+            <SunMark className="mx-auto h-10 w-10 text-white/15" />
+            <p className="mt-3 text-sm text-white/45">{t('noProducts')}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
-            {filtered.map((product) => (
-              <ProductCard key={product.id} product={product} onOpen={onOpenProduct} />
+          <div className="grid grid-cols-2 gap-2.5">
+            {filtered.map((product, i) => (
+              <ProductCard key={product.id} product={product} onOpen={onOpenProduct} index={i} />
             ))}
           </div>
         )}

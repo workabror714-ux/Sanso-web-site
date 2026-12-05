@@ -1,15 +1,13 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
+import { ArrowButton, SunMark } from '../components/ui';
 import { useSeo } from '../hooks/useSeo';
 
 interface NotFoundPageProps {
   onNavigate: (path: string) => void;
 }
 
-// Shown for any URL the router doesn't recognize. Previously these silently
-// rendered the HomePage with no indication anything was wrong -- confusing
-// for a visitor following a broken/mistyped link, and a "soft 404" that
-// returns the homepage's content under the wrong URL.
 export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
   const { language, t } = useLanguage();
 
@@ -19,26 +17,28 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
   });
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pt-32 pb-20 flex items-center justify-center">
-      <div className="max-w-md mx-auto p-8 card text-center">
-        <div className="text-5xl font-extrabold text-[var(--teal-dark)] font-mono-num mb-2">404</div>
-        <h1 className="text-xl font-bold mb-2">
-          {language === 'ru' ? 'Страница не найдена' : 'Sahifa topilmadi'}
-        </h1>
-        <p className="text-xs text-[var(--muted)] mb-6">
+    <section className="p-2 sm:p-3">
+      <div className="relative flex min-h-[calc(100svh-24px)] flex-col items-center justify-center overflow-hidden rounded-[36px] bg-[var(--ink)] px-6 text-center text-white">
+        <SunMark className="pointer-events-none absolute h-[70vmin] w-[70vmin] text-white/[0.04] animate-spin-slow" />
+        <motion.div
+          initial={{ y: 40, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          className="display-xl relative text-[clamp(7rem,28vw,20rem)]"
+        >
+          4<span className="text-[var(--lime)]">0</span>4
+        </motion.div>
+        <h1 className="relative mt-4 text-2xl font-medium">{language === 'ru' ? 'Страница не найдена' : 'Sahifa topilmadi'}</h1>
+        <p className="relative mt-2 max-w-sm text-sm text-white/55">
           {language === 'ru'
             ? 'Возможно, страница была удалена или адрес введён неверно.'
             : "Sahifa o'chirilgan yoki manzil noto'g'ri kiritilgan bo'lishi mumkin."}
         </p>
-        <div className="flex items-center justify-center gap-3 flex-wrap">
-          <button onClick={() => onNavigate('/')} className="btn-primary">
-            {t('home')}
-          </button>
-          <button onClick={() => onNavigate('/catalog')} className="btn-secondary">
-            {t('catalog')}
-          </button>
+        <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+          <ArrowButton onClick={() => onNavigate('/')}>{t('home')}</ArrowButton>
+          <button onClick={() => onNavigate('/catalog')} className="btn-secondary-dark">{t('catalog')}</button>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

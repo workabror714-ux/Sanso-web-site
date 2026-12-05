@@ -1,38 +1,39 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
+import { Marquee } from './ui';
 
 export const PartnersSection: React.FC = () => {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { partners } = useData();
   const activePartners = partners.filter((p) => p.active).sort((a, b) => a.sortOrder - b.sortOrder);
 
-  // Do not show a fake/empty partner strip. It becomes visible automatically
-  // as soon as real partner records are added from Admin.
-  if (activePartners.length < 2) return null;
+  if (activePartners.length === 0) return null;
+
+  // Repeat so the marquee track is always wider than the viewport.
+  const loop = Array.from({ length: Math.max(1, Math.ceil(8 / activePartners.length)) }, () => activePartners).flat();
 
   return (
-    <section className="py-16 bg-[var(--teal-tint)] text-[var(--ink)]">
-      <div className="sanso-container">
-        <div className="text-center mb-8">
-          <div className="kicker justify-center">{t('partnersKicker')}</div>
-          <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-[-0.01em]">{t('partners')}</h2>
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-          {activePartners.map((partner) => (
-            <a
-              key={partner.id}
-              href={partner.websiteUrl || '#'}
-              target={partner.websiteUrl ? '_blank' : undefined}
-              rel={partner.websiteUrl ? 'noopener noreferrer' : undefined}
-              className="h-20 min-w-[180px] px-6 rounded-[14px] bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center hover:border-[var(--teal)] transition-colors"
-            >
-              {partner.logoUrl ? <img src={partner.logoUrl} alt={partner.name} className="max-h-10 max-w-[150px] object-contain" /> : <span className="text-xs font-extrabold text-[var(--muted)]">{partner.name}</span>}
-            </a>
-          ))}
-        </div>
-        <p className="sr-only">{language === 'ru' ? 'Партнеры SANSO' : 'SANSO hamkorlari'}</p>
+    <section className="bg-[var(--paper)] pb-24 sm:pb-32">
+      <div className="sanso-container mb-8 flex items-center gap-4">
+        <span className="text-sm text-[var(--muted)]">{t('partners')}</span>
+        <span className="h-px flex-1 bg-[var(--border)]" />
       </div>
+      <Marquee duration={40}>
+        {loop.map((partner, i) => (
+          <a
+            key={`${partner.id}-${i}`}
+            href={partner.websiteUrl || undefined}
+            target={partner.websiteUrl ? '_blank' : undefined}
+            rel={partner.websiteUrl ? 'noopener noreferrer' : undefined}
+            className="mx-2 flex h-24 min-w-[220px] items-center justify-center rounded-full border border-[var(--border)] bg-white px-10 grayscale transition-all duration-500 hover:border-[var(--ink)] hover:grayscale-0"
+          >
+            {partner.logoUrl
+              ? <img src={partner.logoUrl} alt={partner.name} className="max-h-10 max-w-[150px] object-contain" />
+              : <span className="text-lg font-medium tracking-[-0.02em] text-[var(--ink)]">{partner.name}</span>}
+          </a>
+        ))}
+      </Marquee>
     </section>
   );
 };

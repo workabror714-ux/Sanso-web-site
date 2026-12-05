@@ -1,82 +1,74 @@
 import React from 'react';
-import { ArrowRight, Sun, Droplets, Layers3, PanelsTopLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
+import { ArrowButton, ArrowCircle, FadeUp, SectionHeading } from './ui';
 
 interface CategorySectionProps {
   onNavigate: (path: string) => void;
 }
-
-const iconMap: Record<string, any> = { Sun, Droplets, Layers: Layers3, PanelsTopLeft };
 
 export const CategorySection: React.FC<CategorySectionProps> = ({ onNavigate }) => {
   const { language, t, getLoc } = useLanguage();
   const { categories, products } = useData();
   const activeCategories = categories.filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder);
 
-  return (
-    <section id="catalog-home" className="scroll-mt-28 bg-[var(--paper)] py-20 text-[var(--ink)] sm:py-24">
-      <div className="sanso-container">
-        <div className="mb-10 flex flex-col justify-between gap-6 sm:mb-12 md:flex-row md:items-end">
-          <div className="max-w-2xl">
-            <div className="kicker">{t('catalogKicker')}</div>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.02em] text-[var(--ink)] sm:text-4xl lg:text-[2.75rem]">
-              {language === 'ru' ? 'Категории продукции' : 'Mahsulot kategoriyalari'}
-            </h2>
-            <p className="mt-3 max-w-xl text-sm text-[var(--muted)]">
-              {language === 'ru'
-                ? 'Напорные, безнапорные и SPLIT-системы SANSO для разных сценариев использования.'
-                : 'Turli foydalanish sharoitlari uchun SANSO bosimli, bosimsiz va SPLIT tizimlari.'}
-            </p>
-          </div>
-          <button onClick={() => onNavigate('/catalog')} className="group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--teal-dark)]">
-            <span>{t('allCategories')}</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </button>
-        </div>
+  if (activeCategories.length === 0) return null;
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+  return (
+    <section id="catalog-home" className="scroll-mt-28 bg-[var(--paper)] pb-24 pt-4 text-[var(--ink)] sm:pb-32">
+      <div className="sanso-container">
+        <SectionHeading
+          kicker={t('catalog')}
+          title={language === 'ru' ? 'Системы для любого объекта' : 'Har qanday obyekt uchun tizimlar'}
+          subtitle={language === 'ru'
+            ? 'Выберите категорию — все модели и цены обновляются из каталога в реальном времени.'
+            : 'Kategoriyani tanlang — barcha model va narxlar katalogdan jonli yangilanadi.'}
+          action={<ArrowButton variant="dark" onClick={() => onNavigate('/catalog')}>{t('allCategories')}</ArrowButton>}
+        />
+
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:mt-16 md:grid-cols-2 lg:grid-cols-12">
           {activeCategories.map((cat, idx) => {
-            const Icon = iconMap[cat.iconName || 'Sun'] || Sun;
             const count = products.filter((p) => p.categoryId === cat.id && p.active !== false).length;
+            // Bento rhythm: 7/5, 5/7 ...
+            const span = activeCategories.length === 1
+              ? 'lg:col-span-12'
+              : (Math.floor(idx / 2) % 2 === 0) === (idx % 2 === 0) ? 'lg:col-span-7' : 'lg:col-span-5';
+            const dark = idx % 3 === 0;
 
             return (
-              <button
-                key={cat.id}
-                onClick={() => onNavigate(`/catalog/${cat.slug}`)}
-                className="card-interactive group relative min-h-[320px] overflow-hidden text-left"
-              >
-                <div className="grid h-full min-h-[320px] grid-rows-[auto_200px] sm:grid-cols-[minmax(0,1fr)_minmax(220px,.86fr)] sm:grid-rows-1">
-                  <div className="relative z-10 flex min-w-0 flex-col p-6 sm:p-7 lg:p-8">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-[var(--teal-tint)] text-[var(--teal-dark)]">
-                        <Icon className="h-[18px] w-[18px]" />
-                      </span>
+              <FadeUp key={cat.id} i={idx} className={span}>
+                <button
+                  onClick={() => onNavigate(`/catalog/${cat.slug}`)}
+                  className={`group relative flex h-[380px] w-full flex-col overflow-hidden rounded-[28px] p-6 text-left transition-transform duration-700 sm:h-[440px] sm:p-8 ${
+                    dark ? 'bg-[var(--ink)] text-white' : 'bg-white text-[var(--ink)]'
+                  }`}
+                >
+                  {cat.imageUrl && (
+                    <div className={`absolute bottom-3 right-3 top-20 w-[46%] overflow-hidden rounded-[22px] ${dark ? 'bg-white/[0.06]' : 'bg-[var(--paper)]'}`}>
+                      <img
+                        src={cat.imageUrl}
+                        alt={getLoc(cat, 'name')}
+                        className="h-full w-full object-contain p-3 transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.08]"
+                      />
                     </div>
-
-                    <div className="mt-auto min-w-0 pt-8 sm:pt-10">
-                      <h3 className="max-w-[19rem] break-words text-[1.3rem] font-extrabold leading-[1.15] tracking-[-0.01em] text-[var(--ink)] transition-colors group-hover:text-[var(--teal-dark)] sm:text-[1.42rem]">
-                        {getLoc(cat, 'name')}
-                      </h3>
-                      <p className="mt-3 max-w-[21rem] text-xs leading-[1.4rem] text-[var(--muted)] line-clamp-3 sm:text-[13px]">
-                        {getLoc(cat, 'description')}
-                      </p>
-                      <div className="mt-5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.1em] text-[var(--teal-dark)]">
-                        <span>{t('details')}</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                      </div>
-                    </div>
+                  )}
+                  <div className="relative z-10 flex items-start justify-between gap-4">
+                    <span className={`pill ${dark ? 'bg-white/10 text-white' : 'bg-[var(--paper)] text-[var(--ink)]'}`}>
+                      <span className="font-mono-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="opacity-40">/</span>
+                      <span>{count} {language === 'ru' ? 'моделей' : 'model'}</span>
+                    </span>
+                    <ArrowCircle dark={!dark} />
                   </div>
-
-                  <div className="relative min-h-[200px] overflow-hidden border-t border-[var(--border)] bg-[var(--teal-tint)] sm:min-h-full sm:border-l sm:border-t-0">
-                    <img
-                      src={cat.imageUrl || '/images/products/sanso-bosimsiz-main.png'}
-                      alt={getLoc(cat, 'name')}
-                      className="relative z-10 h-full min-h-[200px] w-full object-contain object-center p-4 transition-transform duration-500 ease-out group-hover:scale-[1.04] sm:min-h-[320px] sm:p-5"
-                    />
+                  <div className="relative z-10 mt-auto max-w-[48%]">
+                    <h3 className="display text-[1.8rem] sm:text-[2.3rem]">{getLoc(cat, 'name')}</h3>
+                    <p className={`mt-3 line-clamp-3 text-[13px] leading-relaxed ${dark ? 'text-white/60' : 'text-[var(--muted)]'}`}>
+                      {getLoc(cat, 'description')}
+                    </p>
                   </div>
-                </div>
-              </button>
+                  <span className="pointer-events-none absolute inset-0 rounded-[28px] ring-1 ring-inset ring-black/5" />
+                </button>
+              </FadeUp>
             );
           })}
         </div>

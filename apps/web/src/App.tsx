@@ -67,11 +67,11 @@ const WebRouter: React.FC = () => {
       case '/catalog':
         return <CatalogPage onNavigate={navigate} onOpenConsultation={handleOpenConsultation} />;
       case '/services':
-        return <ServicesPage onNavigate={navigate} onConsult={handleOpenConsultation} />;
+        return <ServicesPage onNavigate={navigate} onOpenConsultation={() => handleOpenConsultation()} />;
       case '/projects':
-        return <ProjectsPage onNavigate={navigate} onConsult={handleOpenConsultation} />;
+        return <ProjectsPage onNavigate={navigate} onOpenConsultation={() => handleOpenConsultation()} />;
       case '/about':
-        return <AboutPage onNavigate={navigate} onConsult={handleOpenConsultation} />;
+        return <AboutPage onNavigate={navigate} onOpenConsultation={() => handleOpenConsultation()} />;
       case '/contact':
         return <ContactPage onNavigate={navigate} />;
       case '/':
@@ -82,7 +82,7 @@ const WebRouter: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col font-sans">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col font-sans antialiased">
       <Header 
         currentPath={currentPath} 
         onNavigate={navigate} 

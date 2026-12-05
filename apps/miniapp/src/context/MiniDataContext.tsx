@@ -35,11 +35,11 @@ export const MiniDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         fetch('/api/products').then((r) => (r.ok ? r.json() : null)),
         fetch('/api/settings').then((r) => (r.ok ? r.json() : null)),
       ]);
-      if (Array.isArray(resCats) && resCats.length) setCategories(resCats);
-      if (Array.isArray(resProds) && resProds.length) setProducts(resProds);
+      if (Array.isArray(resCats)) setCategories(resCats);
+      if (Array.isArray(resProds)) setProducts(resProds);
       if (resSettings) setSettings(resSettings);
     } catch (err) {
-      console.error('[MiniApp] Failed to load live data, using fallback.', err);
+      console.error('[MiniApp] Failed to load live data.', err);
     } finally {
       setIsLoading(false);
     }

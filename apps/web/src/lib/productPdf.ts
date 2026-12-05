@@ -13,7 +13,6 @@
 import type { Product, Category } from '../types';
 
 const SITE_URL = 'https://www.sanso-solar.uz';
-const PHONE_DISPLAY = '+998 90 345 55 05';
 
 const TEAL = [16, 94, 90] as const; // matches --teal-dark in the site's design tokens
 const AMBER = [191, 120, 33] as const; // matches --amber
@@ -29,6 +28,8 @@ export interface GenerateProductPdfInput {
   language: Lang;
   getLoc: (obj: any, field: string) => string;
   formatPrice: (price: number | null | undefined) => string;
+  /** Admin panel sozlamalaridagi telefon raqami. */
+  phone?: string;
 }
 
 // ─── description parsing (text-only mirror of RichDescription in ProductDetailPage.tsx) ───
@@ -182,7 +183,9 @@ export async function generateProductPdf({
   language,
   getLoc,
   formatPrice,
+  phone,
 }: GenerateProductPdfInput): Promise<void> {
+  const contactLine = (sep: string) => [phone?.trim(), SITE_URL].filter(Boolean).join(sep);
   const { jsPDF } = await import('jspdf');
 
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -229,7 +232,7 @@ export async function generateProductPdf({
     doc.setFont('Roboto', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...MUTED);
-    doc.text(`SANSO Solar  ·  ${PHONE_DISPLAY}  ·  ${SITE_URL}`, marginX, footerY + 5);
+    doc.text(`SANSO Solar  ·  ${contactLine('  ·  ')}`, marginX, footerY + 5);
     doc.text(`${L.page} ${pageNum}`, pageW - marginX, footerY + 5, { align: 'right' });
   };
 
@@ -480,7 +483,7 @@ export async function generateProductPdf({
   doc.setTextColor(...INK);
   doc.text(L.rep, marginX, y);
   y += 5.5;
-  doc.text(`${PHONE_DISPLAY}   ·   ${SITE_URL}`, marginX, y);
+  doc.text(contactLine('   ·   '), marginX, y);
 
   drawFooter();
 

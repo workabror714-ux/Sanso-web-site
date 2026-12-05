@@ -1,88 +1,76 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { PackageCheck, Droplets, Wrench, Headphones, Layers3, ClipboardCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useData } from '../context/DataContext';
+import { CountUp, FadeUp, SectionHeading, SunMark } from './ui';
 
 export const WhySanso: React.FC = () => {
   const { language, t } = useLanguage();
+  const { products, categories, projects } = useData();
 
   const benefits = [
-    {
-      titleUz: 'SANSO mahsulotlari',
-      titleRu: 'Продукция SANSO',
-      descUz: 'Katalogda SANSO quyosh suv isitgichlari va kollektor tizimlari.',
-      descRu: 'В каталоге солнечные водонагреватели и коллекторные системы SANSO.',
-      icon: PackageCheck,
-    },
-    {
-      titleUz: 'Bosimli va bosimsiz yechimlar',
-      titleRu: 'Напорные и безнапорные решения',
-      descUz: 'Suv tizimingiz va foydalanish sharoitiga mos konfiguratsiyani tanlash imkoniyati.',
-      descRu: 'Подбор конфигурации под водопровод и условия эксплуатации объекта.',
-      icon: Droplets,
-    },
-    {
-      titleUz: 'SPLIT tizimlar',
-      titleRu: 'SPLIT-системы',
-      descUz: 'Alohida kollektor konfiguratsiyasi kerak bo‘lgan obyektlar uchun SPLIT yechimlar.',
-      descRu: 'SPLIT-решения для объектов, где требуется раздельная конфигурация коллектора.',
-      icon: Layers3,
-    },
-    {
-      titleUz: 'Mos mahsulotni tanlash',
-      titleRu: 'Подбор подходящей модели',
-      descUz: 'Hajm, tizim turi va obyekt ehtiyojidan kelib chiqib model tanlashga yordam beramiz.',
-      descRu: 'Поможем подобрать модель по объему, типу системы и потребностям объекта.',
-      icon: ClipboardCheck,
-    },
-    {
-      titleUz: 'Montaj va servis',
-      titleRu: 'Монтаж и сервис',
-      descUz: 'Quyosh suv isitish tizimlarini o‘rnatish va texnik xizmat bo‘yicha yordam.',
-      descRu: 'Помощь с монтажом и техническим обслуживанием солнечных водонагревателей.',
-      icon: Wrench,
-    },
-    {
-      titleUz: 'Konsultatsiya',
-      titleRu: 'Консультация',
-      descUz: 'Savollaringiz bo‘yicha SANSO mutaxassisi bilan bog‘lanish uchun so‘rov qoldiring.',
-      descRu: 'Оставьте заявку, чтобы связаться со специалистом SANSO по вашему вопросу.',
-      icon: Headphones,
-    },
+    { uz: 'Bosimli va bosimsiz', ru: 'Напорные и безнапорные', duz: 'Suv tizimingizga mos konfiguratsiya.', dru: 'Конфигурация под ваш водопровод.', icon: Droplets },
+    { uz: 'SPLIT tizimlar', ru: 'SPLIT-системы', duz: 'Alohida kollektorli murakkab obyektlar uchun.', dru: 'Для объектов с раздельным коллектором.', icon: Layers3 },
+    { uz: 'To‘g‘ri tanlov', ru: 'Точный подбор', duz: 'Hajm va ehtiyoj bo‘yicha model tanlaymiz.', dru: 'Подбор по объему и потребностям.', icon: ClipboardCheck },
+    { uz: 'Montaj va servis', ru: 'Монтаж и сервис', duz: 'O‘rnatish va texnik xizmat.', dru: 'Установка и обслуживание.', icon: Wrench },
+    { uz: 'Konsultatsiya', ru: 'Консультация', duz: 'Mutaxassis bilan bepul maslahat.', dru: 'Бесплатная консультация специалиста.', icon: Headphones },
   ];
 
-  return (
-    <section className="py-20 sm:py-24 bg-[var(--paper)] text-[var(--ink)]">
-      <div className="sanso-container">
-        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
-          <div className="kicker justify-center">{t('whySansoKicker')}</div>
-          <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.02em] text-[var(--ink)]">
-            {t('whySanso')}
-          </h2>
-          <p className="text-sm text-[var(--muted)] mt-3">
-            {language === 'ru'
-              ? 'Понятный каталог, несколько типов систем и помощь на этапе выбора и сервиса.'
-              : 'Tushunarli katalog, bir nechta tizim turi va tanlashdan servisgacha yordam.'}
-          </p>
-        </div>
+  const stats = [
+    { value: products.filter((p) => p.active !== false).length, uz: 'Model katalogda', ru: 'Моделей в каталоге' },
+    { value: categories.filter((c) => c.active).length, uz: 'Kategoriya', ru: 'Категорий' },
+    { value: projects.filter((p) => p.active).length, uz: 'Loyiha', ru: 'Проектов' },
+  ].filter((s) => s.value > 0);
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {benefits.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.titleUz} className="card-interactive p-6 sm:p-7">
-                <div className="flex items-start justify-between gap-4 mb-5">
-                  <span className="grid place-items-center w-11 h-11 rounded-md bg-[var(--teal-tint)] text-[var(--teal-dark)]">
-                    <Icon className="w-5 h-5" />
-                  </span>
-                  <span className="step-number">0{idx + 1}</span>
+  return (
+    <section className="bg-[var(--paper)] pb-24 text-[var(--ink)] sm:pb-32">
+      <div className="sanso-container">
+        <SectionHeading
+          align="center"
+          kicker={t('whySansoKicker')}
+          title={language === 'ru' ? 'Почему выбирают SANSO' : 'Nega aynan SANSO'}
+        />
+
+        <div className="mt-12 grid gap-3 sm:mt-16 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+          {/* Lime hero tile */}
+          <FadeUp className="md:col-span-2 lg:row-span-2">
+            <div className="relative flex h-full min-h-[340px] flex-col overflow-hidden rounded-[28px] bg-[var(--lime)] p-7 sm:p-9">
+              <SunMark className="absolute -right-16 -top-16 h-64 w-64 text-[var(--ink)]/[0.07] animate-spin-slow" />
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--ink)] text-[var(--lime)]">
+                <PackageCheck className="h-5 w-5" />
+              </span>
+              <h3 className="display relative mt-auto max-w-md text-[2rem] sm:text-[2.8rem]">
+                {language === 'ru' ? 'Горячая вода от солнца — бесплатно' : 'Quyoshdan issiq suv — bepul'}
+              </h3>
+              {stats.length > 0 && (
+                <div className="relative mt-8 flex flex-wrap gap-8 border-t border-[var(--ink)]/15 pt-6">
+                  {stats.map((s) => (
+                    <div key={s.uz}>
+                      <div className="text-[2.6rem] font-medium leading-none tracking-[-0.05em]"><CountUp value={s.value} /></div>
+                      <div className="mt-1 text-xs text-[var(--ink)]/60">{language === 'ru' ? s.ru : s.uz}</div>
+                    </div>
+                  ))}
                 </div>
-                <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)]">
-                  {language === 'ru' ? item.titleRu : item.titleUz}
-                </h3>
-                <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[var(--muted)]">
-                  {language === 'ru' ? item.descRu : item.descUz}
-                </p>
-              </div>
+              )}
+            </div>
+          </FadeUp>
+
+          {benefits.slice(0, 4).map((b, i) => {
+            const Icon = b.icon;
+            return (
+              <FadeUp key={b.uz} i={i + 1}>
+                <motion.div whileHover={{ y: -6 }} transition={{ duration: .4 }} className="group flex h-full min-h-[190px] flex-col rounded-[28px] bg-white p-6">
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--paper)] transition-colors duration-500 group-hover:bg-[var(--ink)] group-hover:text-[var(--lime)]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono-num text-xs text-[var(--muted)]">0{i + 1}</span>
+                  </div>
+                  <h3 className="mt-auto pt-6 text-[1.1rem] font-medium tracking-[-0.02em]">{language === 'ru' ? b.ru : b.uz}</h3>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[var(--muted)]">{language === 'ru' ? b.dru : b.duz}</p>
+                </motion.div>
+              </FadeUp>
             );
           })}
         </div>

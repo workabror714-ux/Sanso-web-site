@@ -1,5 +1,6 @@
 import React from 'react';
-import { Phone, Send, MapPin, Clock, Instagram, Facebook, Youtube } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Phone, Send, MapPin, Clock, Instagram, Facebook, Youtube, Mail, ArrowUp } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { SansoLogo } from './SansoLogo';
@@ -8,169 +9,150 @@ interface FooterProps {
   onNavigate: (path: string) => void;
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { language, setLanguage, t, getLoc } = useLanguage();
   const { settings, categories } = useData();
 
+  const socials = [
+    { href: settings.telegram, icon: Send, label: 'Telegram' },
+    { href: settings.instagram, icon: Instagram, label: 'Instagram' },
+    { href: settings.facebook, icon: Facebook, label: 'Facebook' },
+    { href: settings.youtube, icon: Youtube, label: 'YouTube' },
+  ].filter((s) => s.href);
+
+  const nav = [
+    { label: t('home'), path: '/' },
+    { label: t('catalog'), path: '/catalog' },
+    { label: t('about'), path: '/about' },
+    { label: t('services'), path: '/services' },
+    { label: t('projects'), path: '/projects' },
+    { label: t('contact'), path: '/contact' },
+  ];
+
+  const address = getLoc(settings, 'address');
+  const hours = getLoc(settings, 'workingHours');
+
   return (
-    <footer className="bg-[var(--ink)] text-[var(--muted-dark)] pt-16 pb-10 border-t border-white/10">
-      <div className="sanso-container">
-
-        {/* Top Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
-
-          {/* Col 1: Brand Info */}
-          <div className="lg:col-span-2 space-y-4">
-            <button
-              onClick={() => onNavigate('/')}
-              className="text-left block"
-            >
-              <SansoLogo variant="light" className="h-14 sm:h-16" showSubtitle />
-            </button>
-
-            <p className="text-xs leading-relaxed max-w-sm">
-              {language === 'ru'
-                ? 'Солнечные водонагреватели SANSO для дома и бизнеса: подбор, консультация и сервис.'
-                : 'Uy va biznes uchun SANSO quyosh suv isitgichlari: tanlash, konsultatsiya va servis.'}
-            </p>
-
-            {/* Social Icons */}
-            <div className="flex items-center gap-2.5 pt-2">
-              {settings.telegram && (
-                <a href={settings.telegram} target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-md border border-white/12 hover:border-[var(--teal)] flex items-center justify-center transition-colors" title="Telegram">
-                  <Send className="w-4 h-4 text-[var(--muted-dark)]" />
-                </a>
-              )}
-              {settings.instagram && (
-                <a href={settings.instagram} target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-md border border-white/12 hover:border-[var(--teal)] flex items-center justify-center transition-colors" title="Instagram">
-                  <Instagram className="w-4 h-4 text-[var(--muted-dark)]" />
-                </a>
-              )}
-              {settings.facebook && (
-                <a href={settings.facebook} target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-md border border-white/12 hover:border-[var(--teal)] flex items-center justify-center transition-colors" title="Facebook">
-                  <Facebook className="w-4 h-4 text-[var(--muted-dark)]" />
-                </a>
-              )}
-              <a href={settings.youtube || 'https://www.youtube.com/@sansosolar'} target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-md border border-white/12 hover:border-[var(--teal)] flex items-center justify-center transition-colors" title="YouTube">
-                <Youtube className="w-4 h-4 text-[var(--muted-dark)]" />
-              </a>
-            </div>
-          </div>
-
-          {/* Col 2: Navigation */}
-          <div>
-            <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase text-white mb-4">
-              {language === 'ru' ? 'Навигация' : 'Navigatsiya'}
-            </h4>
-            <ul className="space-y-2.5 text-xs">
-              <li>
-                <button onClick={() => onNavigate('/')} className="hover:text-white transition-colors">
-                  {t('home')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/catalog')} className="hover:text-white transition-colors">
-                  {t('catalog')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/about')} className="hover:text-white transition-colors">
-                  {t('about')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/services')} className="hover:text-white transition-colors">
-                  {t('services')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/projects')} className="hover:text-white transition-colors">
-                  {t('projects')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/contact')} className="hover:text-white transition-colors">
-                  {t('contact')}
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 3: Catalog Categories */}
-          <div>
-            <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase text-white mb-4">
-              {t('categories')}
-            </h4>
-            <ul className="space-y-2.5 text-xs">
-              {categories.map((cat) => (
-                <li key={cat.id}>
-                  <button
-                    onClick={() => onNavigate(`/catalog/${cat.slug}`)}
-                    className="hover:text-white transition-colors text-left truncate max-w-[180px] block"
-                  >
-                    {getLoc(cat, 'name')}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 4: Contact Info */}
-          <div>
-            <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase text-white mb-4">
-              {t('contact')}
-            </h4>
-            <div className="space-y-3 text-xs">
-              <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="flex items-start gap-2.5 hover:text-white transition-colors">
-                <Phone className="w-4 h-4 text-[var(--amber)] flex-shrink-0 mt-0.5" />
-                <div>
-                  <span className="block text-white font-semibold font-mono-num">{settings.phone1}</span>
-                  <span className="text-[11px] font-mono-num">{settings.phone2}</span>
+    <footer className="bg-[var(--paper)] px-2 pb-2 pt-2 sm:px-3 sm:pb-3">
+      <div className="relative overflow-hidden rounded-[36px] bg-[var(--ink)] text-white/60">
+        <div className="sanso-container relative pt-16 sm:pt-20">
+          <div className="grid gap-12 border-b border-white/10 pb-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+            <div className="space-y-6">
+              <button onClick={() => onNavigate('/')} aria-label="SANSO"><SansoLogo /></button>
+              <p className="max-w-xs text-sm leading-relaxed">
+                {language === 'ru'
+                  ? 'Солнечные водонагреватели для дома и бизнеса: подбор, монтаж и сервис.'
+                  : 'Uy va biznes uchun quyosh suv isitgichlari: tanlash, montaj va servis.'}
+              </p>
+              {socials.length > 0 && (
+                <div className="flex gap-2">
+                  {socials.map(({ href, icon: Icon, label }) => (
+                    <a key={label} href={href} target="_blank" rel="noopener noreferrer" title={label}
+                      className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white transition-all duration-300 hover:-translate-y-1 hover:border-[var(--lime)] hover:bg-[var(--lime)] hover:text-[var(--ink)]">
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  ))}
                 </div>
-              </a>
+              )}
+            </div>
 
-              <a
-                href={settings.mapIframeUrl || "https://yandex.uz/maps/10335/tashkent/?ll=69.201737%2C41.254642&mode=poi&poi%5Bpoint%5D=69.201614%2C41.254715&poi%5Buri%5D=ymapsbm1%3A%2F%2Forg%3Foid%3D95573878212&z=20.16"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-2.5 hover:text-white transition-colors"
-              >
-                <MapPin className="w-4 h-4 text-[var(--teal)] flex-shrink-0 mt-0.5" />
-                <span>{getLoc(settings, 'address')}</span>
-              </a>
+            <div>
+              <h4 className="mb-5 text-sm font-medium text-white">{language === 'ru' ? 'Навигация' : 'Navigatsiya'}</h4>
+              <ul className="space-y-3 text-sm">
+                {nav.map((n) => (
+                  <li key={n.path}>
+                    <button onClick={() => onNavigate(n.path)} className="group inline-flex items-center gap-2 transition-colors hover:text-white">
+                      <span className="h-px w-0 bg-[var(--lime)] transition-all duration-300 group-hover:w-4" />
+                      {n.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-              <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[var(--teal)] flex-shrink-0 mt-0.5" />
-                <span>{getLoc(settings, 'workingHours')}</span>
+            {categories.length > 0 && (
+              <div>
+                <h4 className="mb-5 text-sm font-medium text-white">{t('categories')}</h4>
+                <ul className="space-y-3 text-sm">
+                  {categories.filter((c) => c.active).map((cat) => (
+                    <li key={cat.id}>
+                      <button onClick={() => onNavigate(`/catalog/${cat.slug}`)} className="group inline-flex max-w-[220px] items-center gap-2 text-left transition-colors hover:text-white">
+                        <span className="h-px w-0 shrink-0 bg-[var(--lime)] transition-all duration-300 group-hover:w-4" />
+                        <span className="truncate">{getLoc(cat, 'name')}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div>
+              <h4 className="mb-5 text-sm font-medium text-white">{t('contact')}</h4>
+              <div className="space-y-4 text-sm">
+                {settings.phone1 && (
+                  <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="flex items-start gap-3 transition-colors hover:text-white">
+                    <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime)]" />
+                    <span>
+                      <span className="block font-mono-num text-white">{settings.phone1}</span>
+                      {settings.phone2 && <span className="font-mono-num text-xs">{settings.phone2}</span>}
+                    </span>
+                  </a>
+                )}
+                {settings.email && (
+                  <a href={`mailto:${settings.email}`} className="flex items-start gap-3 transition-colors hover:text-white">
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime)]" />
+                    <span>{settings.email}</span>
+                  </a>
+                )}
+                {address && (
+                  <a href={settings.mapIframeUrl || undefined} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 transition-colors hover:text-white">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime)]" />
+                    <span>{address}</span>
+                  </a>
+                )}
+                {hours && (
+                  <div className="flex items-start gap-3">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime)]" />
+                    <span>{hours}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-        </div>
-
-        {/* Bottom bar */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-          <p>© {new Date().getFullYear()} {settings.companyName}. {t('copyright')}</p>
-
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setLanguage('uz')}
-                className={`hover:text-white ${language === 'uz' ? 'text-[var(--amber)] font-bold' : ''}`}
-              >
-                O‘zbekcha
-              </button>
-              <span>•</span>
-              <button
-                onClick={() => setLanguage('ru')}
-                className={`hover:text-white ${language === 'ru' ? 'text-[var(--amber)] font-bold' : ''}`}
-              >
-                Русский
+          <div className="flex flex-col items-center justify-between gap-4 py-6 text-xs md:flex-row">
+            <p>© {new Date().getFullYear()} {settings.companyName || 'SANSO'}. {t('copyright')}</p>
+            <div className="flex items-center gap-3">
+              <div className="flex rounded-full border border-white/15 p-1">
+                {(['uz', 'ru'] as const).map((l) => (
+                  <button key={l} onClick={() => setLanguage(l)}
+                    className={`rounded-full px-3 py-1 uppercase transition-colors ${language === l ? 'bg-white text-[var(--ink)]' : 'hover:text-white'}`}>
+                    {l === 'uz' ? 'O‘zbekcha' : 'Русский'}
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="grid h-9 w-9 place-items-center rounded-full bg-[var(--lime)] text-[var(--ink)] transition-transform hover:-translate-y-1" aria-label="Yuqoriga">
+                <ArrowUp className="h-4 w-4" />
               </button>
             </div>
           </div>
         </div>
 
+        {/* Giant wordmark */}
+        <div className="pointer-events-none relative -mb-[0.2em] overflow-hidden px-4 select-none" aria-hidden>
+          <motion.div
+            initial={{ y: '60%', opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, amount: .3 }}
+            transition={{ duration: 1.2, ease: EASE }}
+            className="display-xl text-center text-[clamp(5rem,26vw,26rem)] leading-[.8] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.18)]"
+          >
+            Sanso
+          </motion.div>
+        </div>
       </div>
     </footer>
   );

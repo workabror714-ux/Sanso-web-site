@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Category } from '@sanso/shared/types';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -10,34 +11,29 @@ interface CategoryChipsProps {
 
 export const CategoryChips: React.FC<CategoryChipsProps> = ({ categories, active, onChange }) => {
   const { t, getLoc } = useLanguage();
+  const list = [
+    { id: null as string | null, label: t('all') },
+    ...categories.filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder).map((c) => ({ id: c.id as string | null, label: getLoc(c, 'name') })),
+  ];
+
+  if (list.length <= 1) return null;
 
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 scrollbar-none" style={{ scrollbarWidth: 'none' }}>
-      <button
-        onClick={() => onChange(null)}
-        className="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors border"
-        style={
-          active === null
-            ? { background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }
-            : { background: 'var(--surface)', color: 'var(--ink)', borderColor: 'var(--border)' }
-        }
-      >
-        {t('all')}
-      </button>
-      {categories.filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder).map((cat) => {
-        const isActive = active === cat.id;
+    <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1" style={{ scrollbarWidth: 'none' }}>
+      {list.map((c) => {
+        const isActive = active === c.id;
         return (
           <button
-            key={cat.id}
-            onClick={() => onChange(cat.id)}
-            className="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors border"
-            style={
-              isActive
-                ? { background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }
-                : { background: 'var(--surface)', color: 'var(--ink)', borderColor: 'var(--border)' }
-            }
+            key={c.id ?? 'all'}
+            onClick={() => onChange(c.id)}
+            className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors ${
+              isActive ? 'text-[#0E100D]' : 'border border-white/10 text-white/70'
+            }`}
           >
-            {getLoc(cat, 'name')}
+            {isActive && (
+              <motion.span layoutId="bot-chip" className="absolute inset-0 rounded-full bg-[#C8F169]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+            )}
+            <span className="relative">{c.label}</span>
           </button>
         );
       })}

@@ -1,11 +1,13 @@
 import React from 'react';
-import { Phone, MapPin, Clock } from 'lucide-react';
+import { Phone, MapPin, Clock, Mail, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { ContactSection } from '../components/ContactSection';
+import { PageHero } from '../components/PageHero';
+import { FadeUp } from '../components/ui';
 import { useSeo } from '../hooks/useSeo';
 
-export const ContactPage: React.FC = () => {
+export const ContactPage: React.FC<{ onNavigate?: (path: string) => void }> = ({ onNavigate }) => {
   const { language, t, getLoc } = useLanguage();
   const { settings } = useData();
 
@@ -16,82 +18,62 @@ export const ContactPage: React.FC = () => {
     path: '/contact',
   });
 
+  const address = getLoc(settings, 'address');
+  const hours = getLoc(settings, 'workingHours');
+
+  const cards = [
+    settings.phone1 && {
+      icon: Phone, label: language === 'ru' ? 'Телефон' : 'Telefon',
+      value: settings.phone1, extra: settings.phone2, href: `tel:${settings.phone1.replace(/\s+/g, '')}`,
+    },
+    settings.email && { icon: Mail, label: 'E-mail', value: settings.email, href: `mailto:${settings.email}` },
+    address && { icon: MapPin, label: t('address'), value: address, href: settings.mapIframeUrl || undefined },
+    hours && { icon: Clock, label: t('workingHours'), value: hours },
+  ].filter(Boolean) as { icon: any; label: string; value: string; extra?: string; href?: string }[];
+
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] pt-28 pb-20">
-      <div className="sanso-container mb-16">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+      <PageHero
+        kicker={t('contactKicker')}
+        title={t('contact')}
+        crumbs={onNavigate ? [{ label: t('home'), onClick: () => onNavigate('/') }, { label: t('contact') }] : undefined}
+        subtitle={language === 'ru'
+          ? 'Свяжитесь с нами для консультации и заказа оборудования.'
+          : 'Konsultatsiya va buyurtma uchun biz bilan bog‘laning.'}
+      />
 
-        <div className="max-w-3xl mb-12">
-          <div className="kicker">{t('contactKicker')}</div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-[var(--ink)] tracking-[-0.02em] mt-4">
-            {t('contact')}
-          </h1>
-          <p className="text-sm text-[var(--muted)] mt-3 leading-relaxed">
-            {language === 'ru'
-              ? 'Свяжитесь с нашими офисом и центральным складом в Ташкенте для консультаций и заказа оборудования'
-              : 'Toshkent shahridagi bosh idora hamda markaziy omborimiz bilan bog‘laning'}
-          </p>
-        </div>
-
-        {/* Contact Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
-
-          {/* Phone card */}
-          <div className="card-interactive p-6 flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="grid place-items-center w-11 h-11 rounded-md bg-[var(--teal-tint)] text-[var(--teal-dark)] shrink-0">
-                <Phone className="w-5 h-5" />
-              </div>
-              <p className="text-sm font-semibold text-[var(--muted)]">{language === 'ru' ? 'Номера телефонов' : 'Telefon raqamlar'}</p>
-            </div>
-            <div>
-              <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="block text-3xl font-extrabold font-mono-num text-[var(--ink)] hover:text-[var(--teal-dark)] transition-colors leading-tight whitespace-nowrap">
-                {settings.phone1}
-              </a>
-              {settings.phone2 && (
-                <a href={`tel:${settings.phone2.replace(/\s+/g, '')}`} className="block text-base font-mono-num text-[var(--muted)] hover:text-[var(--teal-dark)] transition-colors mt-1">
-                  {settings.phone2}
-                </a>
-              )}
-            </div>
+      {cards.length > 0 && (
+        <div className="sanso-container py-16 sm:py-24">
+          <div className={`grid gap-3 sm:grid-cols-2 ${cards.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+            {cards.map((c, i) => {
+              const Icon = c.icon;
+              const Tag: any = c.href ? 'a' : 'div';
+              return (
+                <FadeUp key={c.label} i={i}>
+                  <Tag
+                    href={c.href}
+                    target={c.href?.startsWith('http') ? '_blank' : undefined}
+                    rel={c.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="group flex h-full min-h-[220px] flex-col rounded-[28px] bg-white p-6 transition-all duration-500 hover:-translate-y-1 hover:bg-[var(--ink)] sm:p-7"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--paper)] transition-colors duration-500 group-hover:bg-[var(--lime)]">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      {c.href && <ArrowUpRight className="h-5 w-5 text-[var(--muted)] transition-all duration-500 group-hover:rotate-45 group-hover:text-[var(--lime)]" />}
+                    </div>
+                    <p className="mt-auto pt-8 text-xs text-[var(--muted)] transition-colors group-hover:text-white/50">{c.label}</p>
+                    <p className="mt-1 break-words text-[1.25rem] font-medium leading-snug tracking-[-0.02em] transition-colors group-hover:text-white">{c.value}</p>
+                    {c.extra && <p className="mt-1 text-sm text-[var(--muted)] transition-colors group-hover:text-white/60">{c.extra}</p>}
+                  </Tag>
+                </FadeUp>
+              );
+            })}
           </div>
-
-          {/* Address card */}
-          <a
-            href={settings.mapIframeUrl || "https://yandex.uz/maps/10335/tashkent/?ll=69.201737%2C41.254642&mode=poi&poi%5Bpoint%5D=69.201614%2C41.254715&poi%5Buri%5D=ymapsbm1%3A%2F%2Forg%3Foid%3D95573878212&z=20.16"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="card-interactive p-6 flex flex-col gap-4 group"
-          >
-            <div className="flex items-center gap-3">
-              <div className="grid place-items-center w-11 h-11 rounded-md bg-[var(--amber-tint)] text-[var(--amber)] shrink-0">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <p className="text-sm font-semibold text-[var(--muted)]">{t('address')}</p>
-            </div>
-            <span className="text-lg sm:text-xl font-extrabold text-[var(--ink)] group-hover:text-[var(--teal-dark)] transition-colors leading-snug break-words">
-              {getLoc(settings, 'address')}
-            </span>
-          </a>
-
-          {/* Working hours card */}
-          <div className="card-interactive p-6 flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="grid place-items-center w-11 h-11 rounded-md bg-[var(--teal-tint)] text-[var(--teal-dark)] shrink-0">
-                <Clock className="w-5 h-5" />
-              </div>
-              <p className="text-sm font-semibold text-[var(--muted)]">{t('workingHours')}</p>
-            </div>
-            <span className="text-xl font-extrabold text-[var(--ink)] leading-tight whitespace-nowrap">
-              {getLoc(settings, 'workingHours')}
-            </span>
-          </div>
-
         </div>
-
-      </div>
+      )}
 
       <ContactSection />
-
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Phone, Menu, X, ChevronRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Phone, Menu, X, ArrowUpRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { SansoLogo } from './SansoLogo';
@@ -17,13 +17,17 @@ interface NavItem {
   sectionId: string;
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenConsultation }) => {
   const { language, setLanguage, t } = useLanguage();
   const { settings } = useData();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeHomeSection, setActiveHomeSection] = useState('home');
   const rafRef = useRef<number | null>(null);
+  const lastY = useRef(0);
 
   const navItems: NavItem[] = useMemo(() => [
     { label: t('home'), path: '/', sectionId: 'home' },
@@ -34,16 +38,26 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
     { label: t('contact'), path: '/contact', sectionId: 'contact-home' },
   ], [language]);
 
+  // Glass bar after a little scroll; hide on fast downward scroll, show on upward.
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 24);
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 24);
+      setHidden(y > 400 && y > lastY.current + 4 && !mobileMenuOpen);
+      if (y < lastY.current - 4 || y < 400) setHidden(false);
+      lastY.current = y;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => { setMobileMenuOpen(false); }, [currentPath]);
 
   useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [currentPath]);
+    document.body.style.overflow = mobileMenuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (currentPath !== '/') return;
@@ -52,19 +66,19 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
       if (rafRef.current) return;
       rafRef.current = window.requestAnimationFrame(() => {
         const activationLine = Math.min(220, window.innerHeight * 0.28);
+        // Pick the section whose top is closest above the activation line
+        // (independent of nav order, which differs from page order).
         let nextActive = 'home';
-
+        let bestTop = -Infinity;
         for (const item of navItems) {
           const section = document.getElementById(item.sectionId);
           if (!section) continue;
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= activationLine) nextActive = item.sectionId;
+          const top = section.getBoundingClientRect().top;
+          if (top <= activationLine && top > bestTop) { bestTop = top; nextActive = item.sectionId; }
         }
-
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28) {
           nextActive = 'contact-home';
         }
-
         setActiveHomeSection((prev) => (prev === nextActive ? prev : nextActive));
         rafRef.current = null;
       });
@@ -73,7 +87,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
     updateActiveSection();
     window.addEventListener('scroll', updateActiveSection, { passive: true });
     window.addEventListener('resize', updateActiveSection);
-
     return () => {
       window.removeEventListener('scroll', updateActiveSection);
       window.removeEventListener('resize', updateActiveSection);
@@ -84,31 +97,21 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
 
   const scrollToSection = (sectionId: string) => {
     const target = document.getElementById(sectionId);
-    if (!target) return;
-    const headerOffset = 96;
-    const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+    if (!target) return false;
+    const top = target.getBoundingClientRect().top + window.scrollY - 90;
     window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     setActiveHomeSection(sectionId);
+    return true;
   };
 
   const handleNavClick = (item: NavItem) => {
     setMobileMenuOpen(false);
-
-    // Contact always routes to its dedicated page regardless of current location
     if (item.path === '/contact') {
       onNavigate('/contact');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-
-    if (currentPath === '/') {
-      scrollToSection(item.sectionId);
-      return;
-    }
-
-    // Subpages keep their dedicated routes. Home uses scroll-spy sections.
+    if (currentPath === '/' && scrollToSection(item.sectionId)) return;
     onNavigate(item.path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const isActiveItem = (item: NavItem) => {
@@ -118,139 +121,145 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
   };
 
   const phoneHref = settings.phone1 ? `tel:${settings.phone1.replace(/\s+/g, '')}` : undefined;
+  const solid = isScrolled || currentPath !== '/';
+
+  const LangToggle = ({ compact = false }: { compact?: boolean }) => (
+    <div className={`glass flex items-center rounded-full p-1 text-[11px] font-semibold ${compact ? '' : ''}`}>
+      {(['uz', 'ru'] as const).map((l) => (
+        <button
+          key={l}
+          onClick={() => setLanguage(l)}
+          className={`relative rounded-full px-3 py-1.5 uppercase transition-colors ${language === l ? 'text-[var(--ink)]' : 'text-white/70 hover:text-white'}`}
+        >
+          {language === l && (
+            <motion.span layoutId={compact ? 'lang-m' : 'lang-d'} className="absolute inset-0 -z-0 rounded-full bg-white" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+          )}
+          <span className="relative z-10">{l}</span>
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-      <div
-        className={`transition-all duration-300 border-b ${
-          isScrolled
-            ? 'bg-[var(--ink)]/97 border-white/10 shadow-[0_10px_30px_rgba(0,0,0,.22)]'
-            : 'bg-[var(--ink)] border-white/[0.06]'
-        }`}
+    <>
+      <motion.header
+        initial={{ y: -40, opacity: 0 }}
+        animate={{ y: hidden ? -110 : 0, opacity: 1 }}
+        transition={{ duration: .6, ease: EASE }}
+        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
       >
-        <div className="sanso-container flex items-center justify-between gap-3 py-3">
-          <button
-            onClick={() => handleNavClick(navItems[0])}
-            className="shrink-0 rounded-lg"
-            aria-label="SANSO bosh sahifa"
-          >
-            <SansoLogo className="h-8 sm:h-9" />
+        <div
+          className={`mx-auto flex max-w-[86rem] items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2 transition-all duration-500 sm:pl-6 ${
+            solid ? 'glass-dark shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)]' : 'border border-transparent'
+          }`}
+        >
+          <button onClick={() => handleNavClick(navItems[0])} className="shrink-0" aria-label="SANSO bosh sahifa">
+            <SansoLogo />
           </button>
 
-          <nav className="hidden xl:flex items-center gap-1 min-w-0">
+          <nav className="glass hidden items-center gap-0.5 rounded-full p-1 xl:flex">
             {navItems.map((item) => {
               const active = isActiveItem(item);
               return (
                 <button
                   key={item.path}
                   onClick={() => handleNavClick(item)}
-                  className={`relative isolate overflow-hidden px-3.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.07em] transition-colors whitespace-nowrap ${
-                    active ? 'text-white' : 'text-[var(--muted-dark)] hover:text-white'
+                  className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
+                    active ? 'text-[var(--ink)]' : 'text-white/80 hover:text-white'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="sanso-nav-active"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-x-3 bottom-1 -z-10 h-[2px] bg-[var(--amber)]"
+                      className="absolute inset-0 rounded-full bg-[var(--lime)] shadow-[0_0_24px_rgba(200,241,105,.55)]"
                     />
                   )}
-                  {item.label}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="hidden xl:flex items-center justify-end gap-2.5 shrink-0">
-            <div className="flex items-center rounded-md border border-white/12 p-0.5 text-[10px] font-bold uppercase tracking-wider">
-              <button
-                onClick={() => setLanguage('uz')}
-                className={`px-2.5 py-1.5 rounded transition-colors ${language === 'uz' ? 'bg-[var(--teal)] text-white' : 'text-[var(--muted-dark)] hover:text-white'}`}
-              >
-                UZ
-              </button>
-              <button
-                onClick={() => setLanguage('ru')}
-                className={`px-2.5 py-1.5 rounded transition-colors ${language === 'ru' ? 'bg-[var(--teal)] text-white' : 'text-[var(--muted-dark)] hover:text-white'}`}
-              >
-                RU
-              </button>
-            </div>
-
+          <div className="hidden items-center gap-2 xl:flex">
+            <LangToggle />
             {phoneHref && (
-              <a
-                href={phoneHref}
-                className="hidden xl:flex shrink-0 items-center gap-2.5 rounded-md border border-white/12 px-2.5 py-1.5 hover:border-[var(--teal)] transition-colors"
-                aria-label={`${language === 'ru' ? 'Позвонить' : 'Qo‘ng‘iroq'} ${settings.phone1}`}
-              >
-                <Phone className="w-3.5 h-3.5 text-[var(--amber)]" />
-                <span className="text-[11px] font-mono-num font-semibold text-white whitespace-nowrap">{settings.phone1}</span>
+              <a href={phoneHref} className="glass grid h-11 w-11 place-items-center rounded-full text-white transition-colors hover:bg-white/20" aria-label={settings.phone1} title={settings.phone1}>
+                <Phone className="h-4 w-4" />
               </a>
             )}
+            <button onClick={onOpenConsultation} className="group inline-flex items-center gap-1">
+              <span className="inline-flex h-11 items-center rounded-full bg-white px-5 text-[13px] font-semibold text-[var(--ink)]">
+                {language === 'ru' ? 'Консультация' : 'Konsultatsiya'}
+              </span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-[var(--ink)] transition-transform duration-500 group-hover:rotate-45">
+                <ArrowUpRight className="h-[18px] w-[18px]" />
+              </span>
+            </button>
           </div>
 
-          <div className="flex xl:hidden items-center gap-1.5 sm:gap-2 min-w-0">
-            <div className="flex items-center rounded-md border border-white/12 p-0.5 text-[10px] font-bold shrink-0">
-              <button onClick={() => setLanguage('uz')} className={`px-2 py-1.5 rounded ${language === 'uz' ? 'bg-[var(--teal)] text-white' : 'text-[var(--muted-dark)]'}`}>UZ</button>
-              <button onClick={() => setLanguage('ru')} className={`px-2 py-1.5 rounded ${language === 'ru' ? 'bg-[var(--teal)] text-white' : 'text-[var(--muted-dark)]'}`}>RU</button>
-            </div>
-
-            {phoneHref && (
-              <a
-                href={phoneHref}
-                className="flex shrink-0 min-w-0 items-center gap-1.5 rounded-md border border-white/12 px-2 py-2 h-[42px] hover:border-[var(--teal)] transition-colors"
-                aria-label={`${language === 'ru' ? 'Позвонить' : 'Qo‘ng‘iroq'} ${settings.phone1}`}
-              >
-                <Phone className="w-3.5 h-3.5 shrink-0 text-[var(--amber)]" />
-                <span className="hidden min-[380px]:inline text-[10px] font-mono-num font-semibold text-white whitespace-nowrap">
-                  {settings.phone1}
-                </span>
-              </a>
-            )}
-
+          <div className="flex items-center gap-2 xl:hidden">
+            <LangToggle compact />
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="grid place-items-center w-11 h-11 rounded-md border border-white/12 text-white"
+              className="grid h-11 w-11 place-items-center rounded-full bg-[var(--lime)] text-[var(--ink)]"
               aria-label="Menyu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
+      </motion.header>
 
+      <AnimatePresence>
         {mobileMenuOpen && (
-          <div className="xl:hidden border-t border-white/10 animate-fade-in">
-            <div className="sanso-container py-4">
-              <div className="grid gap-1">
-                {navItems.map((item) => {
-                  const active = isActiveItem(item);
-                  return (
-                    <button
-                      key={item.path}
-                      onClick={() => handleNavClick(item)}
-                      className={`flex items-center justify-between w-full rounded-md px-4 py-3.5 text-sm font-bold transition-colors ${
-                        active ? 'bg-white/[0.06] text-white border-l-2 border-[var(--amber)]' : 'text-[var(--muted-dark)] hover:bg-white/[0.04] border-l-2 border-transparent'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronRight className="w-4 h-4 text-[var(--amber)]" />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="pt-4 mt-4 border-t border-white/10 grid sm:grid-cols-2 gap-2.5">
-                {phoneHref && (
-                  <a href={phoneHref} className="btn-secondary-dark w-full whitespace-nowrap">
-                    <Phone className="w-4 h-4 text-[var(--amber)]" />
-                    {settings.phone1}
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
+          <motion.div
+            initial={{ clipPath: 'circle(0% at 92% 4%)' }}
+            animate={{ clipPath: 'circle(150% at 92% 4%)' }}
+            exit={{ clipPath: 'circle(0% at 92% 4%)' }}
+            transition={{ duration: .7, ease: EASE }}
+            className="fixed inset-0 z-40 flex flex-col bg-[var(--ink)] px-6 pb-8 pt-28 xl:hidden"
+          >
+            <div className="bg-line-grid-dark pointer-events-none absolute inset-0 opacity-40" />
+            <div className="pointer-events-none absolute -right-24 top-20 h-72 w-72 rounded-full bg-[var(--lime)]/20 blur-3xl" />
+            <nav className="relative flex flex-col">
+              {navItems.map((item, i) => {
+                const active = isActiveItem(item);
+                return (
+                  <motion.button
+                    key={item.path}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: .15 + i * .06, duration: .5, ease: EASE }}
+                    onClick={() => handleNavClick(item)}
+                    className="group flex items-center justify-between border-b border-white/10 py-4 text-left"
+                  >
+                    <span className={`display text-4xl ${active ? 'text-[var(--lime)]' : 'text-white'}`}>{item.label}</span>
+                    <ArrowUpRight className={`h-6 w-6 transition-transform group-hover:rotate-45 ${active ? 'text-[var(--lime)]' : 'text-white/40'}`} />
+                  </motion.button>
+                );
+              })}
+            </nav>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: .55, duration: .5 }}
+              className="relative mt-auto grid gap-3"
+            >
+              {phoneHref && (
+                <a href={phoneHref} className="btn-secondary-dark w-full">
+                  <Phone className="h-4 w-4 text-[var(--lime)]" />
+                  <span className="font-mono-num">{settings.phone1}</span>
+                </a>
+              )}
+              <button onClick={() => { setMobileMenuOpen(false); onOpenConsultation(); }} className="btn-lime w-full">
+                {language === 'ru' ? 'Получить консультацию' : 'Konsultatsiya olish'}
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+            </motion.div>
+          </motion.div>
         )}
-      </div>
-    </header>
+      </AnimatePresence>
+    </>
   );
 };

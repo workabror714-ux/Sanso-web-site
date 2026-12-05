@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Globe, ClipboardList, CheckCircle2, Phone, ExternalLink } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Globe, ClipboardList, CheckCircle2, Phone, ArrowUpRight } from 'lucide-react';
 import { useTelegram } from '../context/TelegramContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getStoredOrders, StoredOrder } from '../utils/orders';
@@ -17,100 +18,89 @@ export const ProfilePage: React.FC = () => {
   const initial = (user?.first_name || t('profileGuestName')).charAt(0).toUpperCase();
 
   return (
-    <div className="px-4 pt-4 pb-24">
-      <h1 className="text-lg font-extrabold text-[var(--ink)] mb-4">{t('profile')}</h1>
+    <div className="px-4 pb-28 pt-6">
+      <h1 className="text-[2.6rem] font-normal leading-none tracking-[-0.05em] text-white">{t('profile')}</h1>
 
-      {/* Identity */}
-      <div className="card p-4 flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 rounded-full bg-[var(--teal)] text-white flex items-center justify-center font-extrabold text-lg shrink-0">
-          {initial}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative mt-6 overflow-hidden rounded-[26px] bg-[#C8F169] p-5 text-[#0E100D]"
+      >
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/30 blur-2xl" />
+        <div className="relative flex items-center gap-3">
+          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#0E100D] text-xl font-medium text-[#C8F169]">{initial}</div>
+          <div className="min-w-0">
+            <p className="truncate text-[1.2rem] font-medium tracking-[-0.02em]">{displayName || t('profileGuestName')}</p>
+            {user?.username && <p className="truncate text-xs text-[#0E100D]/60">@{user.username}</p>}
+          </div>
         </div>
-        <div className="min-w-0">
-          <p className="font-bold text-[var(--ink)] truncate">{displayName || t('profileGuestName')}</p>
-          {user?.username && <p className="text-xs text-[var(--muted)] truncate">@{user.username}</p>}
+        <div className="relative mt-5 flex items-end justify-between">
+          <span className="text-xs text-[#0E100D]/60">{t('myOrders')}</span>
+          <span className="text-[2rem] font-medium leading-none tracking-[-0.05em]">{orders.length}</span>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Language */}
-      <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)] mb-2 flex items-center gap-1.5">
-        <Globe className="w-3.5 h-3.5" />
+      <p className="mb-2 mt-6 flex items-center gap-1.5 text-xs text-white/45">
+        <Globe className="h-3.5 w-3.5" />
         {t('language')}
       </p>
-      <div className="grid grid-cols-2 gap-2 mb-6">
-        <button
-          onClick={() => setLanguage('uz')}
-          className="rounded-lg py-3 text-sm font-bold border transition-colors"
-          style={
-            language === 'uz'
-              ? { background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }
-              : { background: 'var(--surface)', color: 'var(--ink)', borderColor: 'var(--border)' }
-          }
-        >
-          O'zbekcha
-        </button>
-        <button
-          onClick={() => setLanguage('ru')}
-          className="rounded-lg py-3 text-sm font-bold border transition-colors"
-          style={
-            language === 'ru'
-              ? { background: 'var(--teal)', color: '#fff', borderColor: 'var(--teal)' }
-              : { background: 'var(--surface)', color: 'var(--ink)', borderColor: 'var(--border)' }
-          }
-        >
-          Русский
-        </button>
+      <div className="flex rounded-full bg-[#181B16] p-1">
+        {([['uz', "O'zbekcha"], ['ru', 'Русский']] as const).map(([code, label]) => (
+          <button key={code} onClick={() => setLanguage(code)} className={`relative h-11 flex-1 rounded-full text-sm font-medium ${language === code ? 'text-[#0E100D]' : 'text-white/60'}`}>
+            {language === code && <motion.span layoutId="bot-profile-lang" className="absolute inset-0 rounded-full bg-white" />}
+            <span className="relative">{label}</span>
+          </button>
+        ))}
       </div>
 
-      {/* Quick links */}
-      <div className="flex flex-col gap-2 mb-6">
-        <a href="https://sanso-solar.uz" target="_blank" rel="noopener noreferrer" className="card-interactive p-3.5 flex items-center gap-3">
-          <div className="grid place-items-center w-9 h-9 rounded-md bg-[var(--teal-tint)] text-[var(--teal-dark)] shrink-0">
-            <ExternalLink className="w-4.5 h-4.5" />
-          </div>
-          <p className="font-bold text-[var(--ink)] text-sm">{t('goToWebsite')}</p>
-        </a>
-      </div>
+      <a href={window.location.origin} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-between rounded-[22px] bg-[#181B16] p-4 text-sm font-medium text-white">
+        {t('goToWebsite')}
+        <ArrowUpRight className="h-4 w-4 text-[#C8F169]" />
+      </a>
 
-      {/* Order history (moved here from its own bottom-nav tab) */}
-      <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)] mb-2 flex items-center gap-1.5">
-        <ClipboardList className="w-3.5 h-3.5" />
+      <p className="mb-2 mt-6 flex items-center gap-1.5 text-xs text-white/45">
+        <ClipboardList className="h-3.5 w-3.5" />
         {t('myOrders')}
       </p>
 
       {orders.length === 0 ? (
-        <div className="card p-5 flex flex-col items-center text-center">
-          <div className="w-12 h-12 rounded-full bg-[var(--teal-tint)] flex items-center justify-center mb-3">
-            <ClipboardList className="w-5.5 h-5.5 text-[var(--teal-dark)]" />
-          </div>
-          <p className="text-sm font-bold text-[var(--ink)] mb-1">{t('noOrdersTitle')}</p>
-          <p className="text-xs text-[var(--muted)]">{t('noOrdersMsg')}</p>
+        <div className="flex flex-col items-center rounded-[22px] border border-dashed border-white/10 p-6 text-center">
+          <ClipboardList className="h-7 w-7 text-white/25" />
+          <p className="mt-3 text-sm font-medium text-white">{t('noOrdersTitle')}</p>
+          <p className="mt-1 text-xs text-white/45">{t('noOrdersMsg')}</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
-          {orders.map((order) => (
-            <div key={order.id} className="card p-4">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="badge badge-teal">
-                  <CheckCircle2 className="w-3 h-3" />
+        <div className="flex flex-col gap-2">
+          {orders.map((order, i) => (
+            <motion.div
+              key={order.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * .05 }}
+              className="rounded-[22px] bg-[#181B16] p-4"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#C8F169] px-2.5 py-1 text-[11px] font-semibold text-[#0E100D]">
+                  <CheckCircle2 className="h-3 w-3" />
                   {t('sent')}
                 </span>
-                <span className="text-[11px] text-[var(--muted)] font-mono-num">
+                <span className="text-[11px] text-white/40">
                   {new Date(order.createdAt).toLocaleDateString(language === 'ru' ? 'ru-RU' : 'uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                 </span>
               </div>
-              <div className="flex flex-col gap-1 mb-2">
-                {order.items.map((it, i) => (
-                  <div key={i} className="flex items-center justify-between text-sm">
-                    <span className="text-[var(--ink)]">{it.title}</span>
-                    <span className="font-mono-num font-semibold text-[var(--muted)]">x{it.qty}</span>
+              <div className="flex flex-col gap-1">
+                {order.items.map((it, j) => (
+                  <div key={j} className="flex items-center justify-between gap-3 text-[13px]">
+                    <span className="text-white/85">{it.title}</span>
+                    <span className="shrink-0 text-white/45">×{it.qty}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-[var(--muted)] pt-2 border-t border-[var(--border)] flex items-center gap-1.5">
-                <Phone className="w-3 h-3 shrink-0" />
+              <p className="mt-3 flex items-center gap-1.5 border-t border-white/5 pt-3 text-xs text-white/45">
+                <Phone className="h-3 w-3 shrink-0" />
                 {t('managerWillCall', { phone: order.phone })}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}

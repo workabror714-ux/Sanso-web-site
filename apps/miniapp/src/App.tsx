@@ -41,7 +41,7 @@ const MiniAppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)]">
+    <div className="min-h-screen bg-[#0E100D] text-white antialiased" style={{ colorScheme: 'dark' }}>
       {openProduct ? (
         <ProductPage
           product={openProduct}
@@ -62,6 +62,13 @@ const MiniAppShell: React.FC = () => {
 };
 
 const MiniApp: React.FC = () => {
+  // Dark canvas behind the app so iOS/Android overscroll never flashes the site's light background.
+  useEffect(() => {
+    const prev = document.body.style.background;
+    document.body.style.background = '#0E100D';
+    return () => { document.body.style.background = prev; };
+  }, []);
+
   return (
     <TelegramProvider>
       <LanguageProvider>

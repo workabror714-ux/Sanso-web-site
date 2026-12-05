@@ -28,13 +28,14 @@ export const CertificatesSection: React.FC = () => {
   if (CERTIFICATES.length === 0) return null;
 
   return (
-    <section className="py-20 sm:py-24 bg-[var(--ink)] text-white overflow-hidden">
+    <section className="bg-[var(--paper)] px-2 pb-24 sm:px-3 sm:pb-32">
+      <div className="overflow-hidden rounded-[36px] bg-[var(--ink)] py-20 text-white sm:py-28">
       <div className="sanso-container">
         <div className="max-w-2xl">
           <div className="kicker-dark">
             {language === 'ru' ? 'СЕРТИФИКАТЫ' : 'SERTIFIKATLAR'}
           </div>
-          <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.02em] leading-[1.1] text-white">
+          <h2 className="display mt-6 text-[2.3rem] sm:text-5xl lg:text-[3.6rem] text-white">
             {language === 'ru'
               ? 'Международные сертификаты качества и безопасности'
               : 'Xalqaro sifat va xavfsizlik sertifikatlari'}
@@ -72,7 +73,7 @@ export const CertificatesSection: React.FC = () => {
               key={`${cert.id}-${i}`}
               type="button"
               onClick={() => openAt(cert.id)}
-              className="group relative w-[220px] sm:w-[250px] shrink-0 overflow-hidden rounded-[14px] border border-white/10 bg-white/[0.03] text-left transition-all duration-300 hover:border-[var(--teal)] hover:bg-white/[0.06]"
+              className="group relative w-[220px] sm:w-[250px] shrink-0 overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.04] text-left transition-all duration-300 hover:border-[var(--lime)] hover:bg-white/[0.08]"
               aria-label={language === 'ru' ? cert.titleRu : cert.titleUz}
             >
               <div className="relative h-[280px] sm:h-[320px] overflow-hidden bg-white">
@@ -89,7 +90,7 @@ export const CertificatesSection: React.FC = () => {
                 </div>
               </div>
               <div className="p-4 h-[84px] sm:h-[80px] flex flex-col">
-                <p className="text-[13px] font-extrabold leading-tight text-white line-clamp-1">
+                <p className="text-[14px] font-medium leading-tight text-white line-clamp-1">
                   {language === 'ru' ? cert.titleRu : cert.titleUz}
                 </p>
                 <p className="mt-1 text-[11px] leading-snug text-[var(--muted-dark)] line-clamp-2">
@@ -131,7 +132,7 @@ export const CertificatesSection: React.FC = () => {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="overflow-hidden rounded-[14px] border border-white/10 bg-white">
+            <div className="overflow-hidden rounded-[24px] border border-white/10 bg-white">
               <img
                 src={active.image}
                 alt={language === 'ru' ? active.titleRu : active.titleUz}
@@ -150,7 +151,7 @@ export const CertificatesSection: React.FC = () => {
               </button>
 
               <div className="text-center">
-                <p className="text-sm font-extrabold text-white">{language === 'ru' ? active.titleRu : active.titleUz}</p>
+                <p className="text-sm font-medium text-white">{language === 'ru' ? active.titleRu : active.titleUz}</p>
                 <p className="mt-0.5 text-xs text-[var(--muted-dark)]">{language === 'ru' ? active.subtitleRu : active.subtitleUz}</p>
               </div>
 
@@ -166,6 +167,7 @@ export const CertificatesSection: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 };

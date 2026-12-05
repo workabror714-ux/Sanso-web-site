@@ -1,102 +1,76 @@
 import React from 'react';
-import { Phone, MapPin, Clock, Send, Instagram, Youtube } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Phone, MapPin, Clock, Send, Instagram, Youtube, Facebook, Mail, ArrowUpRight, Globe } from 'lucide-react';
 import { useMiniData } from '../context/MiniDataContext';
 import { useLanguage } from '../context/LanguageContext';
 
-const DEFAULT_MAP_URL =
-  "https://yandex.uz/maps/10335/tashkent/?ll=69.201737%2C41.254642&mode=poi&poi%5Bpoint%5D=69.201614%2C41.254715&poi%5Buri%5D=ymapsbm1%3A%2F%2Forg%3Foid%3D95573878212&z=20.16";
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export const ContactPage: React.FC = () => {
   const { settings } = useMiniData();
-  const { t } = useLanguage();
+  const { t, getLoc } = useLanguage();
+
+  const address = getLoc(settings, 'address');
+  const hours = getLoc(settings, 'workingHours');
+
+  const items = [
+    settings.phone1 && { icon: Phone, label: t('phone'), value: settings.phone1, href: `tel:${settings.phone1.replace(/\s+/g, '')}`, lime: true },
+    settings.phone2 && { icon: Phone, label: t('phone'), value: settings.phone2, href: `tel:${settings.phone2.replace(/\s+/g, '')}` },
+    settings.email && { icon: Mail, label: 'E-mail', value: settings.email, href: `mailto:${settings.email}` },
+    address && { icon: MapPin, label: t('address'), value: address, href: settings.mapIframeUrl || undefined },
+    hours && { icon: Clock, label: t('workingHours'), value: hours },
+    settings.telegram && { icon: Send, label: t('telegramChannel'), value: t('subscribeNews'), href: settings.telegram },
+    settings.instagram && { icon: Instagram, label: 'Instagram', value: t('officialPage'), href: settings.instagram },
+    settings.facebook && { icon: Facebook, label: 'Facebook', value: t('officialPage'), href: settings.facebook },
+    settings.youtube && { icon: Youtube, label: 'YouTube', value: t('ourVideos'), href: settings.youtube },
+  ].filter(Boolean) as { icon: any; label: string; value: string; href?: string; lime?: boolean }[];
 
   return (
-    <div className="px-4 pt-4 pb-24">
-      <h1 className="text-lg font-extrabold text-[var(--ink)] mb-4">{t('contact')}</h1>
+    <div className="px-4 pb-28 pt-6">
+      <h1 className="text-[2.6rem] font-normal leading-none tracking-[-0.05em] text-white">{t('contact')}</h1>
 
-      <div className="flex flex-col gap-3">
-        <a href={`tel:${settings.phone1?.replace(/\s+/g, '')}`} className="card-interactive p-4 flex items-center gap-3">
-          <div className="grid place-items-center w-10 h-10 rounded-md bg-[var(--teal-tint)] text-[var(--teal-dark)] shrink-0">
-            <Phone className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-[var(--muted)] font-medium mb-0.5">{t('phone')}</p>
-            <p className="font-mono-num font-bold text-[var(--ink)]">{settings.phone1}</p>
-          </div>
-        </a>
+      {items.length === 0 ? (
+        <p className="mt-10 text-center text-sm text-white/45">—</p>
+      ) : (
+        <div className="mt-6 flex flex-col gap-2">
+          {items.map((it, i) => {
+            const Icon = it.icon;
+            const Tag: any = it.href ? 'a' : 'div';
+            return (
+              <motion.div
+                key={`${it.label}-${i}`}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: .45, delay: i * .05, ease: EASE }}
+              >
+                <Tag
+                  href={it.href}
+                  target={it.href?.startsWith('http') ? '_blank' : undefined}
+                  rel={it.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className={`flex items-center gap-3 rounded-[22px] p-3 active:scale-[.98] transition-transform ${it.lime ? 'bg-[#C8F169] text-[#0E100D]' : 'bg-[#181B16] text-white'}`}
+                >
+                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${it.lime ? 'bg-[#0E100D] text-[#C8F169]' : 'bg-white/[0.06] text-[#C8F169]'}`}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-[11px] ${it.lime ? 'text-[#0E100D]/60' : 'text-white/45'}`}>{it.label}</span>
+                    <span className={`block break-words font-medium ${it.lime ? 'text-[1.15rem] tracking-[-0.02em]' : 'text-sm'}`}>{it.value}</span>
+                  </span>
+                  {it.href && <ArrowUpRight className={`h-4 w-4 shrink-0 ${it.lime ? '' : 'text-white/35'}`} />}
+                </Tag>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
 
-        {settings.addressRu && (
-          <a
-            href={settings.mapIframeUrl || DEFAULT_MAP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="card-interactive p-4 flex items-center gap-3"
-          >
-            <div className="grid place-items-center w-10 h-10 rounded-md bg-[var(--amber-tint)] text-[var(--amber)] shrink-0">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-[var(--muted)] font-medium mb-0.5">{t('address')}</p>
-              <p className="font-bold text-[var(--ink)] text-sm">{settings.addressUz || settings.addressRu}</p>
-            </div>
-          </a>
-        )}
-
-        {settings.workingHoursUz && (
-          <div className="card-interactive p-4 flex items-center gap-3">
-            <div className="grid place-items-center w-10 h-10 rounded-md bg-[var(--teal-tint)] text-[var(--teal-dark)] shrink-0">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-[var(--muted)] font-medium mb-0.5">{t('workingHours')}</p>
-              <p className="font-bold text-[var(--ink)] text-sm">{settings.workingHoursUz}</p>
-            </div>
-          </div>
-        )}
-
-        {settings.telegram && (
-          <a href={settings.telegram} target="_blank" rel="noopener noreferrer" className="card-interactive p-4 flex items-center gap-3">
-            <div className="grid place-items-center w-10 h-10 rounded-md bg-[var(--teal-tint)] text-[var(--teal-dark)] shrink-0">
-              <Send className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-[var(--muted)] font-medium mb-0.5">{t('telegramChannel')}</p>
-              <p className="font-bold text-[var(--ink)] text-sm">{t('subscribeNews')}</p>
-            </div>
-          </a>
-        )}
-
-        {settings.instagram && (
-          <a href={settings.instagram} target="_blank" rel="noopener noreferrer" className="card-interactive p-4 flex items-center gap-3">
-            <div className="grid place-items-center w-10 h-10 rounded-md bg-[var(--amber-tint)] text-[var(--amber)] shrink-0">
-              <Instagram className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-[var(--muted)] font-medium mb-0.5">Instagram</p>
-              <p className="font-bold text-[var(--ink)] text-sm">{t('officialPage')}</p>
-            </div>
-          </a>
-        )}
-
-        {/* Admin panel has no field to set this yet, so it falls back to the
-            channel URL — same behavior as the main site's footer. */}
-        <a
-          href={settings.youtube || 'https://www.youtube.com/@sansosolar'}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="card-interactive p-4 flex items-center gap-3"
-        >
-          <div className="grid place-items-center w-10 h-10 rounded-md bg-[var(--danger-tint)] shrink-0" style={{ color: '#D32F2F' }}>
-            <Youtube className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs text-[var(--muted)] font-medium mb-0.5">YouTube</p>
-            <p className="font-bold text-[var(--ink)] text-sm">{t('ourVideos')}</p>
-          </div>
-        </a>
-      </div>
-
-      <a href="https://sanso-solar.uz" target="_blank" rel="noopener noreferrer" className="btn-secondary w-full mt-5">
+      <a
+        href={window.location.origin}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/15 text-sm font-semibold text-white"
+      >
+        <Globe className="h-4 w-4" />
         {t('goToWebsite')}
       </a>
     </div>

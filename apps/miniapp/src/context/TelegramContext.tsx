@@ -39,8 +39,9 @@ export const TelegramProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       wa.ready();
       wa.expand();
-      wa.setHeaderColor?.('#10211B');
-      wa.setBackgroundColor?.('#FAF8F4');
+      wa.setHeaderColor?.('#0E100D');
+      wa.setBackgroundColor?.('#0E100D');
+      wa.setBottomBarColor?.('#0E100D');
       wa.enableClosingConfirmation?.();
     } catch {
       // Older Bot API clients may not support every method — safe to ignore.

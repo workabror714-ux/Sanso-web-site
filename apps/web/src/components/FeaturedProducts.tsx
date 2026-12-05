@@ -1,8 +1,8 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { ProductCard } from './ProductCard';
+import { ArrowButton, FadeUp, SectionHeading } from './ui';
 import { Product } from '../types';
 
 interface FeaturedProductsProps {
@@ -13,29 +13,28 @@ interface FeaturedProductsProps {
 export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({ onNavigate, onOpenLead }) => {
   const { language, t } = useLanguage();
   const { products } = useData();
-  const featured = products.filter((p) => p.active !== false && p.featured).slice(0, 6);
+  const active = products.filter((p) => p.active !== false);
+  const featured = (active.some((p) => p.featured) ? active.filter((p) => p.featured) : active).slice(0, 6);
+
+  if (featured.length === 0) return null;
 
   return (
-    <section className="py-20 sm:py-24 bg-[var(--teal-tint)]">
+    <section className="bg-[var(--paper)] pb-24 sm:pb-32">
       <div className="sanso-container">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
-          <div className="max-w-2xl">
-            <div className="kicker">{t('featuredKicker')}</div>
-            <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.02em] text-[var(--ink)]">{t('featuredProducts')}</h2>
-            <p className="mt-3 text-sm text-[var(--muted)] max-w-xl">
-              {language === 'ru' ? 'Выбранные модели из актуального каталога SANSO.' : 'SANSO katalogidan saralangan quyosh suv isitish modellari.'}
-            </p>
+        <div className="rounded-[36px] bg-[#E7E9E1] p-5 sm:p-8 lg:p-12">
+          <SectionHeading
+            kicker={t('featuredProducts')}
+            title={language === 'ru' ? 'Популярные модели' : 'Eng ko‘p tanlanadigan modellar'}
+            subtitle={language === 'ru' ? 'Актуальные модели и цены из каталога SANSO.' : 'SANSO katalogidagi dolzarb model va narxlar.'}
+            action={<ArrowButton variant="dark" onClick={() => onNavigate('/catalog')}>{t('viewProducts')}</ArrowButton>}
+          />
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((product, i) => (
+              <FadeUp key={product.id} i={i}>
+                <ProductCard product={product} onNavigate={onNavigate} onOpenLead={onOpenLead} showSpecs={false} />
+              </FadeUp>
+            ))}
           </div>
-          <button onClick={() => onNavigate('/catalog')} className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--teal-dark)] group">
-            <span>{t('viewProducts')}</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} onNavigate={onNavigate} onOpenLead={onOpenLead} showSpecs={false} />
-          ))}
         </div>
       </div>
     </section>

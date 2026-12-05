@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
-import { Send, Phone, User, CheckCircle2, ArrowUpRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Phone, User, CheckCircle2 } from 'lucide-react';
 import { PhoneInput } from './PhoneInput';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
+import { ArrowButton, RevealWords, SunMark } from './ui';
 
 export const ContactSection: React.FC = () => {
-  const { language, t } = useLanguage();
-  const { createLead, settings } = useData();
+  const { language, t, getLoc } = useLanguage();
+  const { createLead, settings, banners } = useData();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState('');
+
+  const bg = (banners.find((b) => b.active) || banners[0])?.bgImageUrl;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,64 +38,75 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact-home" className="scroll-mt-28 py-20 sm:py-24 bg-[var(--ink)] text-white relative overflow-hidden">
-      <div className="bg-dot-grid absolute inset-0 opacity-40 pointer-events-none" />
+    <section id="contact-home" className="scroll-mt-28 bg-[var(--paper)] px-2 pb-2 sm:px-3 sm:pb-3">
+      <div className="relative overflow-hidden rounded-[36px] bg-[var(--ink)] text-white">
+        {bg && <img src={bg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />}
+        <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(14,16,13,.96)_20%,rgba(14,16,13,.6)_100%)]" />
+        <SunMark className="pointer-events-none absolute -bottom-40 -right-40 h-[520px] w-[520px] text-[var(--lime)]/[0.08] animate-spin-slow" />
 
-      <div className="relative sanso-container">
-        <div className="rounded-[16px] border border-white/10 overflow-hidden">
-          <div className="grid lg:grid-cols-[1.05fr_.95fr]">
-            <div className="p-8 sm:p-10 lg:p-14 flex flex-col justify-center">
-              <div className="kicker-dark">{language === 'ru' ? 'КОНСУЛЬТАЦИЯ' : 'KONSULTATSIYA'}</div>
-              <h2 className="mt-4 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-[-0.02em] leading-[1.08] text-white">
-                {language === 'ru' ? 'Подберем подходящую систему SANSO' : 'Sizga mos SANSO tizimini tanlaymiz'}
-              </h2>
-              <p className="mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[var(--muted-dark)]">
-                {language === 'ru'
-                  ? 'Оставьте имя и номер телефона. Специалист свяжется с вами и ответит на вопросы по модели, объему и типу системы.'
-                  : 'Ism va telefon raqamingizni qoldiring. Mutaxassis model, hajm va tizim turi bo‘yicha savollaringizga javob beradi.'}
-              </p>
+        <div className="sanso-container relative grid gap-12 py-20 sm:py-28 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
+          <div>
+            <div className="kicker-dark">{t('consultation')}</div>
+            <h2 className="display mt-6 text-[2.5rem] sm:text-6xl lg:text-[4.6rem]">
+              <RevealWords text={language === 'ru' ? 'Переходите на энергию солнца' : 'Quyosh energiyasiga o‘ting'} />
+            </h2>
+            <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-white/65">
+              {language === 'ru'
+                ? 'Оставьте имя и номер — специалист подберёт систему под ваш объём и тип водоснабжения.'
+                : 'Ism va raqamingizni qoldiring — mutaxassis hajm va suv tizimingizga mos tizimni tanlab beradi.'}
+            </p>
 
-              {settings.phone1 && (
-                <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="mt-7 inline-flex items-center gap-4 font-bold text-white hover:text-[#7FD8C7] transition-colors w-fit">
-                  <span className="grid place-items-center w-14 h-14 shrink-0 rounded-md border border-white/12"><Phone className="w-6 h-6 text-[var(--teal)]" /></span>
-                  <span className="font-mono-num leading-none whitespace-nowrap" style={{ fontSize: 'clamp(1rem, 4vw, 2.625rem)' }}>{settings.phone1.replace(/\s+/g, ' ').trim()}</span>
-                  <ArrowUpRight className="w-6 h-6 text-[var(--amber)]" />
-                </a>
-              )}
-            </div>
+            {settings.phone1 && (
+              <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="group mt-10 inline-flex items-center gap-4">
+                <span className="animate-pulse-ring grid h-14 w-14 place-items-center rounded-full bg-[var(--lime)] text-[var(--ink)]">
+                  <Phone className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-xs text-white/50">{t('callUs')}</span>
+                  <span className="font-mono-num text-2xl font-medium tracking-[-0.02em] transition-colors group-hover:text-[var(--lime)] sm:text-3xl">{settings.phone1}</span>
+                </span>
+              </a>
+            )}
+            {getLoc(settings, 'workingHours') && (
+              <p className="mt-4 text-xs text-white/45">{getLoc(settings, 'workingHours')}</p>
+            )}
+          </div>
 
-            <div className="p-5 sm:p-7 lg:p-8 border-t lg:border-t-0 lg:border-l border-white/10">
-              <div className="h-full rounded-[14px] border border-white/10 bg-white/[0.03] p-6 sm:p-8 flex flex-col justify-center">
-                {isSuccess ? (
-                  <div className="py-8 text-center space-y-3">
-                    <span className="mx-auto grid place-items-center w-14 h-14 rounded-full border border-white/12 bg-[var(--teal)]/15"><CheckCircle2 className="w-7 h-7 text-[var(--teal)]" /></span>
-                    <h4 className="text-xl font-extrabold text-white">{t('successTitle')}</h4>
-                    <p className="text-sm text-[var(--muted-dark)]">{t('successMsg')}</p>
+          <div className="glass rounded-[28px] p-6 sm:p-8">
+            <AnimatePresence mode="wait">
+              {isSuccess ? (
+                <motion.div
+                  key="ok"
+                  initial={{ opacity: 0, scale: .95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="space-y-3 py-10 text-center"
+                >
+                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[var(--lime)] text-[var(--ink)]"><CheckCircle2 className="h-8 w-8" /></span>
+                  <h4 className="text-xl font-medium">{t('successTitle')}</h4>
+                  <p className="text-sm text-white/60">{t('successMsg')}</p>
+                </motion.div>
+              ) : (
+                <motion.form key="form" onSubmit={handleSubmit} className="space-y-4" id="consultation-form" exit={{ opacity: 0 }}>
+                  <p className="text-lg font-medium tracking-[-0.01em]">{language === 'ru' ? 'Бесплатная консультация' : 'Bepul konsultatsiya'}</p>
+                  {error && <div className="rounded-2xl border border-[var(--danger)]/40 bg-[var(--danger)]/15 p-3 text-xs text-[#F3B7A8]">{error}</div>}
+                  <div>
+                    <label className="field-label !text-white/55">{t('fullName')} *</label>
+                    <div className="relative">
+                      <User className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+                      <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={language === 'ru' ? 'Ваше имя' : 'Ism va familiya'} className="field-input-dark" />
+                    </div>
                   </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4" id="consultation-form">
-                    {error && <div className="p-3 rounded-md bg-[var(--danger)]/15 border border-[var(--danger)]/40 text-[#F3B7A8] text-xs">{error}</div>}
-
-                    <div>
-                      <label className="field-label !text-[var(--muted-dark)]">{t('fullName')} *</label>
-                      <div className="relative">
-                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--muted-dark)]" />
-                        <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={language === 'ru' ? 'Ваше имя' : 'Ism va familiya'} className="field-input-dark" />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="field-label !text-[var(--muted-dark)]">{t('phoneNumber')} *</label>
-                      <PhoneInput value={phone} onChange={setPhone} required />
-                    </div>
-
-                    <button type="submit" disabled={isSubmitting} className="btn-primary w-full mt-2 disabled:opacity-50" id="btn-submit-contact-form">
-                      {isSubmitting ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <><Send className="w-4 h-4" /><span>{t('callMe')}</span></>}
-                    </button>
-                  </form>
-                )}
-              </div>
-            </div>
+                  <div>
+                    <label className="field-label !text-white/55">{t('phoneNumber')} *</label>
+                    <PhoneInput value={phone} onChange={setPhone} required />
+                  </div>
+                  <ArrowButton type="submit" variant="lime" disabled={isSubmitting} className="mt-2 w-full [&>span:first-child]:flex-1 [&>span:first-child]:justify-center" id="btn-submit-contact-form">
+                    {isSubmitting ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--ink)]/30 border-t-[var(--ink)]" /> : t('callMe')}
+                  </ArrowButton>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
