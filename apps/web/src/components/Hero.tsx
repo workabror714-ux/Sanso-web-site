@@ -11,6 +11,7 @@ interface HeroProps {
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const DEFAULT_HERO_IMAGE = '/images/hero/hero-solar.jpg';
 
 const BigWord: React.FC<{ word: string; delay: number; className?: string }> = ({ word, delay, className = '' }) => (
   <span className={`inline-flex overflow-hidden pb-[0.14em] ${className}`}>
@@ -80,32 +81,19 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenConsultation }) =>
       <div className="relative flex min-h-[calc(100svh-16px)] flex-col overflow-hidden rounded-[28px] bg-[var(--ink)] sm:min-h-[calc(100svh-24px)] sm:rounded-[36px]">
         {/* ── Background ── */}
         <motion.div style={{ scale: bgScale, y: bgY }} className="absolute inset-0">
-          {banner?.bgImageUrl ? (
-            <motion.img
-              src={banner.bgImageUrl}
-              alt=""
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.8, ease: EASE }}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="relative h-full w-full overflow-hidden bg-[radial-gradient(120%_80%_at_70%_10%,#3a4a1c_0%,#151a10_45%,#0b0d09_100%)]">
-              <motion.div
-                animate={{ x: [0, 60, -30, 0], y: [0, -40, 30, 0] }}
-                transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute right-[8%] top-[6%] h-[46vw] max-h-[620px] w-[46vw] max-w-[620px] rounded-full bg-[var(--lime)]/25 blur-[110px]"
-              />
-              <motion.div
-                animate={{ x: [0, -50, 40, 0], y: [0, 30, -20, 0] }}
-                transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute bottom-[-10%] left-[-5%] h-[40vw] w-[40vw] rounded-full bg-[#5f7f1c]/30 blur-[120px]"
-              />
-              <div className="bg-line-grid-dark absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
-            </div>
-          )}
+          {/* Admin panelda banner rasmi bo'lmasa -- standart quyosh paneli fotosi */}
+          <motion.img
+            src={banner?.bgImageUrl || DEFAULT_HERO_IMAGE}
+            alt=""
+            initial={{ opacity: 0, scale: 1.1 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.8, ease: EASE }}
+            className="h-full w-full object-cover object-[center_60%]"
+          />
         </motion.div>
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45)_0%,rgba(0,0,0,0)_28%,rgba(0,0,0,0)_50%,rgba(0,0,0,.72)_100%)]" />
+        {/* Rasmni biroz to'qlashtirish -- katta oq so'z bulutlar ustida ham o'qilsin */}
+        <div className="pointer-events-none absolute inset-0 bg-[#0b0d09]/30" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.5)_0%,rgba(0,0,0,.1)_30%,rgba(0,0,0,0)_50%,rgba(0,0,0,.75)_100%)]" />
         <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay" />
 
         {/* ── Giant display word ── */}
