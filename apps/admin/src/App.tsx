@@ -87,14 +87,22 @@ const AdminRouter: React.FC = () => {
   );
 };
 
+// Admin-only data (leads, notifications, Telegram settings) can only be
+// fetched once logged in, so reload all data whenever the login state flips
+// instead of keeping the empty pre-login result until a page refresh.
+const AuthedDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated } = useAuth();
+  return <DataProvider key={isAuthenticated ? 'in' : 'out'}>{children}</DataProvider>;
+};
+
 export function App() {
   return (
     <LanguageProvider>
-      <DataProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <AuthedDataProvider>
           <AdminRouter />
-        </AuthProvider>
-      </DataProvider>
+        </AuthedDataProvider>
+      </AuthProvider>
     </LanguageProvider>
   );
 }

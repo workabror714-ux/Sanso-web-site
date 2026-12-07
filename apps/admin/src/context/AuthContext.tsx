@@ -52,9 +52,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: false, error: 'Email yoki parol noto‘g‘ri.' };
       }
       const u: User = { email, role: 'admin', name: email.split('@')[0] || 'Administrator' };
-      setUser(u);
+      // Save the key before flipping the login state: that flip reloads all
+      // admin data, which reads this key.
       localStorage.setItem(ADMIN_USER_STORAGE, JSON.stringify(u));
       localStorage.setItem(ADMIN_KEY_STORAGE, pass);
+      setUser(u);
       return { success: true };
     } catch {
       return { success: false, error: 'Serverga ulanib bo‘lmadi. Internet aloqasini tekshiring.' };

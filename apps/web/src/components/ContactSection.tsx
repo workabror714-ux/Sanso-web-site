@@ -5,6 +5,7 @@ import { PhoneInput } from './PhoneInput';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { ArrowButton, RevealWords, SunMark } from './ui';
+import { telHref } from '@sanso/shared/utils/links';
 
 export const ContactSection: React.FC = () => {
   const { language, t, getLoc } = useLanguage();
@@ -57,7 +58,7 @@ export const ContactSection: React.FC = () => {
             </p>
 
             {settings.phone1 && (
-              <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="group mt-10 inline-flex items-center gap-4">
+              <a href={telHref(settings.phone1)} className="group mt-10 inline-flex items-center gap-4">
                 <span className="animate-pulse-ring grid h-14 w-14 place-items-center rounded-full bg-[var(--lime)] text-[var(--ink)]">
                   <Phone className="h-5 w-5" />
                 </span>

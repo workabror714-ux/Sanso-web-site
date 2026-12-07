@@ -94,6 +94,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const fetchAllData = async () => {
     try {
       setIsLoading(true);
+      // Without a saved admin key (login screen) these always answer 401, so
+      // don't send them at all.
+      const hasKey = !!localStorage.getItem('sanso_admin_key');
+      const authed = (url: string) => hasKey ? adminFetch(url).then(r => r.ok ? r.json() : null) : Promise.resolve(null);
       const [
         resCats, resProds, resBanners, resServs, resProjs, resParts, resCerts, resSetts, resLeads, resNotifs
       ] = await Promise.all([
@@ -105,11 +109,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         fetch('/api/partners').then(r => r.ok ? r.json() : null),
         fetch('/api/certificates').then(r => r.ok ? r.json() : null),
         // Full settings (incl. Telegram token/chat id) — admin-only, auth'd.
-        adminFetch('/api/admin/settings').then(r => r.ok ? r.json() : null),
+        authed('/api/admin/settings'),
         // Leads and notifications carry customer contact details —
         // admin-only, auth'd.
-        adminFetch('/api/leads').then(r => r.ok ? r.json() : null),
-        adminFetch('/api/notifications').then(r => r.ok ? r.json() : null),
+        authed('/api/leads'),
+        authed('/api/notifications'),
       ]);
 
       if (resCats) setCategories(resCats);

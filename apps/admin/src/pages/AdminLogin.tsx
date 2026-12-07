@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sun, Lock, User, KeyRound, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Sun, Lock, User, KeyRound, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface AdminLoginProps {
@@ -9,7 +9,7 @@ interface AdminLoginProps {
 export const AdminLogin: React.FC<AdminLoginProps> = ({ onNavigate }) => {
   const { login } = useAuth();
   const [email, setEmail] = useState('admin@sanso.uz');
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -84,11 +84,6 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onNavigate }) => {
                 className="w-full pl-10 pr-4 py-3 bg-black/60 border border-white/10 text-xs text-white focus:outline-none focus:border-[#064E3B] transition-colors"
               />
             </div>
-          </div>
-
-          <div className="p-3 bg-black/60 border border-white/10 text-[11px] text-zinc-400 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-            <span>Демо-вход: <b>admin@sanso.uz</b> / <b>admin123</b></span>
           </div>
 
           <button

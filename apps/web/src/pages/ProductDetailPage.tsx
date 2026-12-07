@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Product } from '../types';
 import { useSeo } from '../hooks/useSeo';
 import { generateProductPdf } from '../lib/productPdf';
+import { telHref } from '@sanso/shared/utils/links';
 
 // ─── Smart description renderer ───────────────────────────────────────────────
 // Parses fullDesc text that may contain:
@@ -392,7 +393,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
                     <span>{pdfLoading ? (language === 'ru' ? 'Формируется...' : 'Tayyorlanmoqda...') : 'PDF'}</span>
                   </button>
                   {settings.phone1 && (
-                    <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="btn-secondary-dark w-full">
+                    <a href={telHref(settings.phone1)} className="btn-secondary-dark w-full">
                       <Phone className="h-4 w-4 text-[var(--lime)]" />
                       <span className="font-mono-num">{settings.phone1}</span>
                     </a>

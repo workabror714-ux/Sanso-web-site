@@ -36,6 +36,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ active, onChange }) => {
             <button
               key={key}
               onClick={() => { haptic('light'); onChange(key); }}
+              aria-label={label}
+              aria-current={isActive ? 'page' : undefined}
               className={`relative flex h-12 items-center justify-center gap-2 rounded-full transition-[flex] duration-300 ${isActive ? 'flex-[1.8]' : 'flex-1'}`}
             >
               {isActive && (

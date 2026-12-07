@@ -4,6 +4,7 @@ import { Phone, Send, MapPin, Clock, Instagram, Facebook, Youtube, Mail, ArrowUp
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { SansoLogo } from './SansoLogo';
+import { telHref, yandexMapsUrl } from '@sanso/shared/utils/links';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -91,14 +92,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div>
               <h4 className="mb-5 text-sm font-medium text-white">{t('contact')}</h4>
               <div className="space-y-4 text-sm">
-                {settings.phone1 && (
-                  <a href={`tel:${settings.phone1.replace(/\s+/g, '')}`} className="flex items-start gap-3 transition-colors hover:text-white">
+                {(settings.phone1 || settings.phone2) && (
+                  <div className="flex items-start gap-3">
                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime)]" />
-                    <span>
-                      <span className="block font-mono-num text-white">{settings.phone1}</span>
-                      {settings.phone2 && <span className="font-mono-num text-xs">{settings.phone2}</span>}
+                    <span className="flex flex-col">
+                      {settings.phone1 && (
+                        <a href={telHref(settings.phone1)} className="font-mono-num text-white transition-colors hover:text-[var(--lime)]">{settings.phone1}</a>
+                      )}
+                      {settings.phone2 && (
+                        <a href={telHref(settings.phone2)} className="font-mono-num text-xs transition-colors hover:text-white">{settings.phone2}</a>
+                      )}
                     </span>
-                  </a>
+                  </div>
                 )}
                 {settings.email && (
                   <a href={`mailto:${settings.email}`} className="flex items-start gap-3 transition-colors hover:text-white">
@@ -107,7 +112,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   </a>
                 )}
                 {address && (
-                  <a href={settings.mapIframeUrl || undefined} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 transition-colors hover:text-white">
+                  <a href={yandexMapsUrl(settings.addressRu || address, settings.mapIframeUrl)} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 transition-colors hover:text-white">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime)]" />
                     <span>{address}</span>
                   </a>

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 import { SansoLogo } from './SansoLogo';
+import { telHref } from '@sanso/shared/utils/links';
 
 interface HeaderProps {
   currentPath: string;
@@ -103,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
     return currentPath === item.path || (item.path !== '/' && currentPath.startsWith(item.path));
   };
 
-  const phoneHref = settings.phone1 ? `tel:${settings.phone1.replace(/\s+/g, '')}` : undefined;
+  const phoneHref = settings.phone1 ? telHref(settings.phone1) : undefined;
 
   const LangToggle = ({ compact = false }: { compact?: boolean }) => (
     <div className={`glass flex items-center rounded-full p-1 text-[11px] font-semibold ${compact ? '' : ''}`}>

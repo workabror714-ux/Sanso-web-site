@@ -70,7 +70,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
       const [
-        resCats, resProds, resBanners, resServs, resProjs, resParts, resCerts, resSetts, resLeads, resNotifs
+        resCats, resProds, resBanners, resServs, resProjs, resParts, resCerts, resSetts
       ] = await Promise.all([
         fetch('/api/categories').then(r => r.ok ? r.json() : null),
         fetch('/api/products').then(r => r.ok ? r.json() : null),
@@ -80,8 +80,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         fetch('/api/partners').then(r => r.ok ? r.json() : null),
         fetch('/api/certificates').then(r => r.ok ? r.json() : null),
         fetch('/api/settings').then(r => r.ok ? r.json() : null),
-        fetch('/api/leads').then(r => r.ok ? r.json() : null),
-        fetch('/api/notifications').then(r => r.ok ? r.json() : null),
+        // Leads and notifications are admin-only (401 for visitors); the
+        // admin panel loads them through its own DataContext.
       ]);
 
       if (resCats) setCategories(resCats);
@@ -92,8 +92,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (resParts) setPartners(resParts);
       if (resCerts) setCertificates(resCerts);
       if (resSetts) setSettings(resSetts);
-      if (resLeads) setLeads(resLeads);
-      if (resNotifs) setNotifications(resNotifs);
     } catch (err) {
       console.warn('API fetch error, using initial data', err);
     } finally {

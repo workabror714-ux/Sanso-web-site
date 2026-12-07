@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>SunSuv — qo'ng'iroq</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #081325; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+    main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; box-sizing: border-box; text-align: center; }
+    .num { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+    a { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 28px; border-radius: 999px; background: #F47A20; color: #081325; font-weight: 700; text-decoration: none; }
+    p { margin: 0; color: rgba(255,255,255,.55); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Opened from the Telegram mini app on iOS, where tel: links are blocked.
+         Opens the dialer straight away; the button is a fallback. -->
+    <div class="num" id="num"></div>
+    <a id="call" href="#">Qo'ng'iroq qilish / Позвонить</a>
+    <p>SunSuv</p>
+  </main>
+  <script>
+    (function () {
+      var n = (new URLSearchParams(location.search).get('n') || '').replace(/[^\d+]/g, '');
+      if (!n) { document.getElementById('call').style.display = 'none'; return; }
+      var href = 'tel:' + n;
+      document.getElementById('num').textContent = n;
+      document.getElementById('call').setAttribute('href', href);
+      location.href = href;
+    })();
+  </script>
+</body>
+</html>

@@ -1,10 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Save, Phone, Send, MapPin, Globe, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useData } from '../context/DataContext';
 
 export const AdminSettings: React.FC = () => {
   const { settings, updateSettings } = useData();
-  const [formData, setFormData] = useState({ ...settings });
+  const [formData, setFormDataRaw] = useState({ ...settings });
+  // Settings may arrive after this page mounts; keep the form in step with
+  // them until the admin types, so saving never writes the empty defaults
+  // over the real values (e.g. wiping the Telegram token).
+  const edited = useRef(false);
+  const setFormData = (next: typeof formData) => { edited.current = true; setFormDataRaw(next); };
+  useEffect(() => {
+    if (!edited.current) setFormDataRaw({ ...settings });
+  }, [settings]);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   // Idempotent re-registration of the Telegram webhook/menu button/commands
@@ -247,6 +255,20 @@ export const AdminSettings: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, addressRu: e.target.value })}
                 className="w-full p-2.5 bg-black/60 border border-white/10"
               />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ссылка Яндекс Карт (необязательно)</label>
+              <input
+                type="url"
+                value={formData.mapIframeUrl || ''}
+                onChange={(e) => setFormData({ ...formData, mapIframeUrl: e.target.value })}
+                placeholder="https://yandex.uz/maps/-/CHxxxx"
+                className="w-full p-2.5 bg-black/60 border border-white/10"
+              />
+              <p className="mt-1 text-[10px] text-zinc-500">
+                Yandex Kartadan joyni oching → «Поделиться» → havolani shu yerga qo‘ying. Bo‘sh qolsa, manzil matni bo‘yicha qidiriladi.
+              </p>
             </div>
 
             <div>
