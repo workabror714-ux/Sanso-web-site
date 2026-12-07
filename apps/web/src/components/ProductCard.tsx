@@ -31,7 +31,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onNavigate, o
   return (
     <article
       id={`product-card-${product.id}`}
-      className="group relative flex h-full flex-col rounded-[28px] bg-white p-2.5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-28px_rgba(14,16,13,.35)]"
+      className="group relative flex h-full flex-col rounded-[28px] bg-white p-2.5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-28px_rgba(8,19,37,.35)]"
     >
       <button
         type="button"

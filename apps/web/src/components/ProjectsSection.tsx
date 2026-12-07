@@ -59,7 +59,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onNavigate }) 
         <SectionHeading
           kicker={t('projects')}
           title={language === 'ru' ? 'Реализованные объекты' : 'Amalga oshirilgan loyihalar'}
-          subtitle={language === 'ru' ? 'Реальные установки оборудования SANSO.' : 'SANSO uskunalari o‘rnatilgan real obyektlar.'}
+          subtitle={language === 'ru' ? 'Реальные установки оборудования SunSuv.' : 'SunSuv uskunalari o‘rnatilgan real obyektlar.'}
           action={<ArrowButton variant="dark" onClick={() => onNavigate('/projects')}>{language === 'ru' ? 'Все объекты' : 'Barcha loyihalar'}</ArrowButton>}
         />
         <div className={`mt-12 grid gap-4 sm:mt-16 ${activeProjects.length === 1 ? '' : activeProjects.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>

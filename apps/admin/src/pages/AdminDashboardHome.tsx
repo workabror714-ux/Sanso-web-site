@@ -38,7 +38,7 @@ export const AdminDashboardHome: React.FC<AdminDashboardHomeProps> = ({ onNaviga
         <div>
           <h1 className="text-2xl font-editorial font-light text-white italic">Добро пожаловать, Администратор!</h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Панель управления платформой SANSO SOLAR и CRM-система заявок клиентов.
+            Панель управления платформой SUNSUV и CRM-система заявок клиентов.
           </p>
         </div>
 

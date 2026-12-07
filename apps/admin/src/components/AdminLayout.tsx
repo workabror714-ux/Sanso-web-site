@@ -57,7 +57,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
             </div>
             <div>
               <span className="font-editorial text-lg font-light uppercase text-white tracking-wider block leading-none italic">
-                SANSO <span className="text-[#F59E0B] font-normal">ADMIN</span>
+                SUNSUV <span className="text-[#F59E0B] font-normal">ADMIN</span>
               </span>
               <span className="text-[9px] text-zinc-500 uppercase tracking-widest block mt-1 font-bold">Control Center</span>
             </div>
@@ -134,7 +134,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
             </button>
 
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F59E0B] hidden sm:inline">
-              SANSO SOLAR UZBEKISTAN MANAGEMENT
+              SUNSUV UZBEKISTAN MANAGEMENT
             </span>
           </div>
 
@@ -217,7 +217,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
             <div className="w-72 bg-[#1A1A1A] h-full p-5 flex flex-col justify-between border-r border-white/10">
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
-                  <span className="font-editorial text-base text-white italic">SANSO ADMIN</span>
+                  <span className="font-editorial text-base text-white italic">SUNSUV ADMIN</span>
                   <button onClick={() => setMobileSidebarOpen(false)} className="p-1 text-zinc-400">
                     <X className="w-5 h-5" />
                   </button>

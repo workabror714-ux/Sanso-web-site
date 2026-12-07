@@ -217,8 +217,8 @@ export async function generateProductPdf({
     contact: language === 'ru' ? 'Контакты' : 'Aloqa',
     generated: language === 'ru' ? 'Сформировано' : 'Yaratilgan',
     rep: language === 'ru'
-      ? 'SANSO Solar — единственный официальный представитель в Узбекистане.'
-      : "SANSO Solar — O'zbekistondagi yagona rasmiy vakil.",
+      ? 'SunSuv — единственный официальный представитель в Узбекистане.'
+      : "SunSuv — O'zbekistondagi yagona rasmiy vakil.",
     page: language === 'ru' ? 'Страница' : 'Sahifa',
   };
 
@@ -232,7 +232,7 @@ export async function generateProductPdf({
     doc.setFont('Roboto', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...MUTED);
-    doc.text(`SANSO Solar  ·  ${contactLine('  ·  ')}`, marginX, footerY + 5);
+    doc.text(`SunSuv  ·  ${contactLine('  ·  ')}`, marginX, footerY + 5);
     doc.text(`${L.page} ${pageNum}`, pageW - marginX, footerY + 5, { align: 'right' });
   };
 
@@ -254,7 +254,7 @@ export async function generateProductPdf({
   doc.setTextColor(255, 255, 255);
   doc.setFont('Roboto', 'bold');
   doc.setFontSize(16);
-  doc.text('SANSO SOLAR', marginX, 16);
+  doc.text('SUNSUV', marginX, 16);
   doc.setFont('Roboto', 'normal');
   doc.setFontSize(9);
   doc.text(

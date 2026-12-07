@@ -1,35 +1,40 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   SANSO SOLAR — design system v2
+   SUNSUV — design system v3
    Cinematic eco-tech: full-bleed photography, oversized thin display type,
-   frosted-glass surfaces, lime accent, pill-shaped controls.
+   frosted-glass surfaces, SunSuv orange + blue (logo colours), pill-shaped controls.
    ========================================================================== */
 
 @layer base {
   :root {
     /* Neutrals */
-    --ink: #0E100D;
-    --ink-soft: #181B16;
+    --ink: #081325;
+    --ink-soft: #101E38;
     --ink-line: rgba(255, 255, 255, .12);
-    --paper: #F2F3EE;
+    --paper: #F2F5FA;
     --surface: #FFFFFF;
-    --border: #E1E3DA;
-    --border-strong: #CBCFC2;
-    --muted: #5F6459;
-    --muted-dark: #A4A99C;
+    --border: #DCE3EE;
+    --border-strong: #C3CDDC;
+    --muted: #56627A;
+    --muted-dark: #9DAAC2;
 
-    /* Accent — lime */
-    --lime: #C8F169;
-    --lime-strong: #B4E43C;
-    --lime-ink: #2C3D05;
+    /* Accent — SunSuv orange (variable names kept so every screen inherits it) */
+    --lime: #F47A20;
+    --lime-strong: #E2620B;
+    --lime-ink: #5A2604;
+
+    /* Secondary — SunSuv blue */
+    --blue: #1F5FBF;
+    --blue-strong: #164A99;
+    --blue-tint: #E4EDFA;
 
     /* Legacy aliases (kept so every screen inherits the new palette) */
-    --teal: #8CC21F;
-    --teal-dark: #3E5A07;
-    --teal-tint: #EDF5D8;
-    --amber: #8CC21F;
-    --amber-tint: #EDF5D8;
+    --teal: #1F5FBF;
+    --teal-dark: #164A99;
+    --teal-tint: #E4EDFA;
+    --amber: #F47A20;
+    --amber-tint: #FDEBDC;
 
     /* Feedback */
     --danger: #D2553B;
@@ -109,7 +114,7 @@
   }
 
   .glass-dark {
-    background: rgba(14, 16, 13, .78);
+    background: rgba(8, 19, 37, .9);
     border: 1px solid rgba(255, 255, 255, .12);
     -webkit-backdrop-filter: blur(20px) saturate(140%);
     backdrop-filter: blur(20px) saturate(140%);
@@ -132,7 +137,7 @@
 
   .card-interactive:hover {
     border-color: var(--ink);
-    box-shadow: 0 24px 50px -20px rgba(14, 16, 13, .25);
+    box-shadow: 0 24px 50px -20px rgba(8, 19, 37, .25);
     transform: translateY(-4px);
   }
 
@@ -187,7 +192,7 @@
     border-color: var(--lime);
     color: var(--ink);
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px -12px rgba(140, 194, 31, .7);
+    box-shadow: 0 14px 30px -12px rgba(244, 122, 32, .7);
   }
 
   .btn-lime {
@@ -208,7 +213,7 @@
   .btn-lime:hover {
     background: #fff;
     transform: translateY(-2px);
-    box-shadow: 0 14px 30px -12px rgba(200, 241, 105, .7);
+    box-shadow: 0 14px 30px -12px rgba(244, 122, 32, .7);
   }
 
   .btn-secondary {
@@ -299,7 +304,7 @@
     margin-left: .2rem;
     border-radius: 999px;
     background: var(--lime-strong);
-    box-shadow: 0 0 0 4px rgba(180, 228, 60, .25);
+    box-shadow: 0 0 0 4px rgba(226, 98, 11, .25);
   }
 
   .kicker-dark {
@@ -325,7 +330,7 @@
     margin-left: .2rem;
     border-radius: 999px;
     background: var(--lime);
-    box-shadow: 0 0 0 4px rgba(200, 241, 105, .22);
+    box-shadow: 0 0 0 4px rgba(244, 122, 32, .22);
   }
 
   /* ---- Spec table -------------------------------------------------- */
@@ -396,12 +401,12 @@
     transition: border-color .2s ease, box-shadow .2s ease;
   }
 
-  .field-input::placeholder { color: #A3A79A; }
+  .field-input::placeholder { color: #98A3B8; }
 
   .field-input:focus {
     outline: none;
     border-color: var(--ink);
-    box-shadow: 0 0 0 4px rgba(200, 241, 105, .45);
+    box-shadow: 0 0 0 4px rgba(244, 122, 32, .45);
   }
 
   .field-input-dark {
@@ -415,12 +420,12 @@
     transition: border-color .2s ease, box-shadow .2s ease;
   }
 
-  .field-input-dark::placeholder { color: #7D8274; }
+  .field-input-dark::placeholder { color: #7C8AA6; }
 
   .field-input-dark:focus {
     outline: none;
     border-color: var(--lime);
-    box-shadow: 0 0 0 4px rgba(200, 241, 105, .15);
+    box-shadow: 0 0 0 4px rgba(244, 122, 32, .15);
   }
 
   .step-number {
@@ -438,7 +443,7 @@
   }
 
   .bg-dot-grid-light {
-    background-image: radial-gradient(rgba(14, 16, 13, .1) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(8, 19, 37, .1) 1px, transparent 1px);
     background-size: 22px 22px;
   }
 
@@ -482,8 +487,8 @@
 }
 
 @keyframes pulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(200, 241, 105, .55); }
-  100% { box-shadow: 0 0 0 18px rgba(200, 241, 105, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(244, 122, 32, .55); }
+  100% { box-shadow: 0 0 0 18px rgba(244, 122, 32, 0); }
 }
 
 @keyframes spin {

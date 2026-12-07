@@ -32,7 +32,7 @@ export const PageHero: React.FC<PageHeroProps> = ({ kicker, title, subtitle, cru
             className="absolute inset-0 h-full w-full object-cover"
           />
         )}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(14,16,13,.5)_0%,rgba(14,16,13,.92)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,19,37,.5)_0%,rgba(8,19,37,.92)_100%)]" />
         <div className="bg-line-grid-dark pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,#000_10%,transparent_70%)]" />
         <motion.div
           animate={{ x: [0, 40, 0], y: [0, -20, 0] }}

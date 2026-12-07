@@ -248,7 +248,7 @@ export const AdminProducts: React.FC = () => {
                     });
                   }}
                   className="w-full p-2.5 bg-black/60 border border-white/10"
-                  placeholder="SANSO Solar Water Heater 200L"
+                  placeholder="SunSuv Water Heater 200L"
                 />
               </div>
 
@@ -259,7 +259,7 @@ export const AdminProducts: React.FC = () => {
                   value={editingProduct.titleRu || ''}
                   onChange={(e) => setEditingProduct({ ...editingProduct, titleRu: e.target.value })}
                   className="w-full p-2.5 bg-black/60 border border-white/10"
-                  placeholder="Солнечный водонагреватель SANSO 200L"
+                  placeholder="Солнечный водонагреватель SunSuv 200L"
                 />
               </div>
 

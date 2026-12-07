@@ -12,9 +12,9 @@ export const ContactPage: React.FC<{ onNavigate?: (path: string) => void }> = ({
   const { settings } = useData();
 
   useSeo({
-    title: 'Aloqa — SANSO солнечный водонагреватель',
+    title: 'Aloqa — SunSuv солнечный водонагреватель',
     description:
-      'SANSO ofisi va markaziy ombori bilan boglanish. Контакты центрального офиса и склада солнечных водонагревателей SANSO в Ташкенте.',
+      'SunSuv ofisi va markaziy ombori bilan boglanish. Контакты центрального офиса и склада солнечных водонагревателей SunSuv в Ташкенте.',
     path: '/contact',
   });
 

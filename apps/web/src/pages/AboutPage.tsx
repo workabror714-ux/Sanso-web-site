@@ -19,9 +19,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenConsulta
   const { projects, banners } = useData();
 
   useSeo({
-    title: 'SANSO haqida — Солнечный водонагреватель ishlab chiqaruvchisi',
+    title: 'SunSuv haqida — Солнечный водонагреватель ishlab chiqaruvchisi',
     description:
-      'SANSO — Ўзбекистондаги расмий солнечный водонагреватель дистрибьютори. Kompaniya tarixi, sertifikatlar va afzalliklar.',
+      'SunSuv — Ўзбекистондаги расмий солнечный водонагреватель дистрибьютори. Kompaniya tarixi, sertifikatlar va afzalliklar.',
     path: '/about',
   });
 
@@ -35,8 +35,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenConsulta
         image={image}
         crumbs={[{ label: t('home'), onClick: () => onNavigate('/') }, { label: t('about') }]}
         subtitle={language === 'ru'
-          ? 'SANSO предлагает солнечные водонагреватели и коллекторные системы для частных и коммерческих объектов.'
-          : 'SANSO xususiy va tijorat obyektlari uchun quyosh suv isitgichlari va kollektor tizimlarini taklif qiladi.'}
+          ? 'SunSuv предлагает солнечные водонагреватели и коллекторные системы для частных и коммерческих объектов.'
+          : 'SunSuv xususiy va tijorat obyektlari uchun quyosh suv isitgichlari va kollektor tizimlarini taklif qiladi.'}
       >
         <ArrowButton onClick={onOpenConsultation}>{t('consultation')}</ArrowButton>
       </PageHero>

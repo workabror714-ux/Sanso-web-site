@@ -42,7 +42,7 @@ const translations: Record<Language, Record<string, string>> = {
     close: 'Yopish',
     successTitle: 'Rahmat! So‘rovingiz qabul qilindi',
     successMsg: 'Tez orada mutaxassisimiz siz bilan bog‘lanadi.',
-    whySanso: 'Nega aynan SANSO SOLAR?',
+    whySanso: 'Nega aynan SUNSUV?',
     process: 'Qanday ishlaymiz?',
     partners: 'Bizning ishonchli hamkorlarimiz',
     contactHeading: 'Quyosh energiyasiga o‘tishga tayyormisiz?',
@@ -51,17 +51,17 @@ const translations: Record<Language, Record<string, string>> = {
     address: 'Manzil',
     workingHours: 'Ish vaqti',
     copyright: 'Barcha huquqlar himoyalangan.',
-    catalogKicker: 'SANSO KATALOG',
-    featuredKicker: 'SANSO MAHSULOTLARI',
+    catalogKicker: 'SUNSUV KATALOG',
+    featuredKicker: 'SUNSUV MAHSULOTLARI',
     projectsKicker: 'AMALGA OSHIRILGAN LOYIHALAR',
     servicesKicker: 'INJENERLIK VA SERVIS',
-    whySansoKicker: 'SANSO AFZALLIKLARI',
+    whySansoKicker: 'SUNSUV AFZALLIKLARI',
     processKicker: 'JARAYON',
     contactKicker: 'BOG‘LANISH',
     portfolioKicker: 'BIZNING PORTFOLIOMIZ',
     partnersKicker: 'HAMKORLAR',
-    heroKicker: 'SANSO • O‘ZBEKISTON',
-    aboutKicker: 'SANSO HAQIDA'
+    heroKicker: 'SUNSUV • O‘ZBEKISTON',
+    aboutKicker: 'SUNSUV HAQIDA'
   },
   ru: {
     home: 'Главная',
@@ -96,7 +96,7 @@ const translations: Record<Language, Record<string, string>> = {
     close: 'Закрыть',
     successTitle: 'Спасибо! Ваша заявка принята',
     successMsg: 'Наш специалист свяжется с вами в ближайшее время.',
-    whySanso: 'Почему выбирают SANSO SOLAR?',
+    whySanso: 'Почему выбирают SUNSUV?',
     process: 'Как мы работаем?',
     partners: 'Наши партнеры',
     contactHeading: 'Готовы перейти на солнечную энергию?',
@@ -105,17 +105,17 @@ const translations: Record<Language, Record<string, string>> = {
     address: 'Адрес',
     workingHours: 'Режим работы',
     copyright: 'Все права защищены.',
-    catalogKicker: 'КАТАЛОГ SANSO',
-    featuredKicker: 'ПРОДУКЦИЯ SANSO',
+    catalogKicker: 'КАТАЛОГ SUNSUV',
+    featuredKicker: 'ПРОДУКЦИЯ SUNSUV',
     projectsKicker: 'РЕАЛИЗОВАННЫЕ ПРОЕКТЫ',
     servicesKicker: 'ИНЖЕНЕРИЯ И СЕРВИС',
-    whySansoKicker: 'ПРЕИМУЩЕСТВА SANSO',
+    whySansoKicker: 'ПРЕИМУЩЕСТВА SUNSUV',
     processKicker: 'ПРОЦЕСС',
     contactKicker: 'КОНТАКТЫ',
     portfolioKicker: 'НАШЕ ПОРТФОЛИО',
     partnersKicker: 'ПАРТНЕРЫ',
-    heroKicker: 'SANSO • УЗБЕКИСТАН',
-    aboutKicker: 'О SANSO'
+    heroKicker: 'SUNSUV • УЗБЕКИСТАН',
+    aboutKicker: 'О SUNSUV'
   }
 };
 

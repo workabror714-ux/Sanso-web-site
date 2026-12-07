@@ -18,9 +18,9 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenConsultation }) => {
   useSeo({
-    title: 'Солнечный водонагреватель SANSO — quyosh suv isitgichlari Узбекистан',
+    title: 'Солнечный водонагреватель SunSuv — quyosh suv isitgichlari Узбекистан',
     description:
-      'SANSO — Ўзбекистондаги расмий солнечный водонагреватель провайдери. Bosimli, bosimsiz va SPLIT tizimlar. Напорные, безнапорные и SPLIT солнечные водонагреватели для дома и бизнеса в Узбекистане.',
+      'SunSuv — Ўзбекистондаги расмий солнечный водонагреватель провайдери. Bosimli, bosimsiz va SPLIT tizimlar. Напорные, безнапорные и SPLIT солнечные водонагреватели для дома и бизнеса в Узбекистане.',
     path: '/',
   });
 

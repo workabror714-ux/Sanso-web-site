@@ -40,7 +40,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="sanso-container relative pt-16 sm:pt-20">
           <div className="grid gap-12 border-b border-white/10 pb-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
             <div className="space-y-6">
-              <button onClick={() => onNavigate('/')} aria-label="SANSO"><SansoLogo /></button>
+              <button onClick={() => onNavigate('/')} aria-label="SunSuv"><SansoLogo /></button>
               <p className="max-w-xs text-sm leading-relaxed">
                 {language === 'ru'
                   ? 'Солнечные водонагреватели для дома и бизнеса: подбор, монтаж и сервис.'
@@ -123,7 +123,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           <div className="flex flex-col items-center justify-between gap-4 py-6 text-xs md:flex-row">
-            <p>© {new Date().getFullYear()} {settings.companyName || 'SANSO'}. {t('copyright')}</p>
+            <p>© {new Date().getFullYear()} {settings.companyName || 'SunSuv'}. {t('copyright')}</p>
             <div className="flex items-center gap-3">
               <div className="flex rounded-full border border-white/15 p-1">
                 {(['uz', 'ru'] as const).map((l) => (
@@ -150,7 +150,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             transition={{ duration: 1.2, ease: EASE }}
             className="display-xl text-center text-[clamp(5rem,26vw,26rem)] leading-[.8] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.18)]"
           >
-            Sanso
+            SunSuv
           </motion.div>
         </div>
       </div>

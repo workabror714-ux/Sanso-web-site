@@ -38,7 +38,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onNavigate }) => {
             <Sun className="w-6 h-6 text-[#F59E0B]" />
           </div>
           <h1 className="text-2xl font-editorial font-light tracking-wider text-white italic">
-            SANSO <span className="text-[#F59E0B] not-italic">SOLAR</span>
+            Sun<span className="text-[#F59E0B] not-italic">Suv</span>
           </h1>
           <p className="text-xs text-zinc-400">
             Панель управления администратора

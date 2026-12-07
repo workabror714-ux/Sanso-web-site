@@ -47,6 +47,8 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenConsultation }) =>
     : 0;
   const activeCats = categories.filter((c) => c.active).length;
   const spotlight = activeProducts.find((p) => p.featured) || activeProducts[0];
+  const sceneImage = !banner?.bgImageUrl ? (spotlight?.images?.[0] || activeProducts.find((p) => p.images?.[0])?.images?.[0]) : undefined;
+  const useProductScene = Boolean(sceneImage);
 
   // Scroll parallax
   const ref = useRef<HTMLElement>(null);
@@ -55,6 +57,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenConsultation }) =>
   const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
   const wordY = useTransform(scrollYProgress, [0, 1], ['0%', '-35%']);
   const contentOpacity = useTransform(scrollYProgress, [0, .7], [1, 0]);
+  const productY = useTransform(scrollYProgress, [0, 1], ['0%', '-18%']);
 
   // Pointer parallax for the giant word
   const mx = useMotionValue(0);
@@ -79,22 +82,55 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenConsultation }) =>
   return (
     <section ref={ref} id="home" className="relative p-2 sm:p-3" onMouseMove={onMove}>
       <div className="relative flex min-h-[calc(100svh-16px)] flex-col overflow-hidden rounded-[28px] bg-[var(--ink)] sm:min-h-[calc(100svh-24px)] sm:rounded-[36px]">
-        {/* ── Background ── */}
+        {/* ── Background ──
+            1) Admin panelda banner rasmi bo'lsa -- o'sha foto.
+            2) Bo'lmasa -- SunSuv ranglaridagi osmon + saytdagi haqiqiy kollektor rasmi (pastda).
+            3) Mahsulot ham bo'lmasa -- standart foto. */}
         <motion.div style={{ scale: bgScale, y: bgY }} className="absolute inset-0">
-          {/* Admin panelda banner rasmi bo'lmasa -- standart quyosh paneli fotosi */}
-          <motion.img
-            src={banner?.bgImageUrl || DEFAULT_HERO_IMAGE}
-            alt=""
-            initial={{ opacity: 0, scale: 1.1 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.8, ease: EASE }}
-            className="h-full w-full object-cover object-[center_60%]"
-          />
+          {useProductScene ? (
+            <div className="relative h-full w-full overflow-hidden bg-[linear-gradient(180deg,#061633_0%,#0F3C86_34%,#2F6FCB_58%,#8DA6CF_76%,#F3A867_90%,#F47A20_100%)]">
+              <motion.div
+                animate={{ scale: [1, 1.08, 1], opacity: [.85, 1, .85] }}
+                transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute bottom-[-18%] left-1/2 h-[70vh] w-[90vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,196,120,.95),rgba(244,122,32,.55)_45%,transparent_75%)] blur-2xl"
+              />
+              <div className="bg-line-grid-dark absolute inset-0 opacity-40 [mask-image:linear-gradient(180deg,#000_0%,transparent_70%)]" />
+            </div>
+          ) : (
+            <motion.img
+              src={banner?.bgImageUrl || DEFAULT_HERO_IMAGE}
+              alt=""
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.8, ease: EASE }}
+              className="h-full w-full object-cover object-[center_60%]"
+            />
+          )}
         </motion.div>
-        {/* Rasmni biroz to'qlashtirish -- katta oq so'z bulutlar ustida ham o'qilsin */}
-        <div className="pointer-events-none absolute inset-0 bg-[#0b0d09]/30" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.5)_0%,rgba(0,0,0,.1)_30%,rgba(0,0,0,0)_50%,rgba(0,0,0,.75)_100%)]" />
+        {/* Fonni biroz to'qlashtirish -- katta so'z va pastki matn o'qilsin */}
+        <div className="pointer-events-none absolute inset-0 bg-[#081325]/25" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45)_0%,rgba(0,0,0,.08)_30%,rgba(0,0,0,0)_50%,rgba(0,0,0,.78)_100%)]" />
         <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay" />
+
+        {/* ── Haqiqiy kollektor rasmi (admin paneldagi mahsulotdan) ── */}
+        {useProductScene && (
+          <motion.div
+            style={{ y: productY }}
+            className="pointer-events-none absolute inset-x-0 top-[24vh] z-[15] flex justify-center sm:top-[20vh]"
+            aria-hidden
+          >
+            <div className="animate-float">
+            <motion.img
+              src={sceneImage}
+              alt=""
+              initial={{ opacity: 0, y: 120, scale: .85 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 1.6, delay: .55, ease: EASE }}
+              className="h-[clamp(240px,52vh,640px)] w-auto max-w-[86vw] object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,.55)]"
+            />
+            </div>
+          </motion.div>
+        )}
 
         {/* ── Giant display word ── */}
         <motion.div
@@ -106,8 +142,9 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenConsultation }) =>
             style={{ x: sx, y: sy }}
             className="display-xl flex items-start justify-center whitespace-nowrap text-[clamp(4.2rem,17.5vw,19rem)] text-white"
           >
-            <BigWord word="Sanso" delay={.2} />
-            <BigWord word="Solar" delay={.45} className="-mt-[0.12em]" />
+            {/* SunSuv logosidagi ranglar: "Sun" -- to'q sariq, "Suv" -- oq */}
+            <BigWord word="Sun" delay={.2} className="text-[var(--lime)]" />
+            <BigWord word="Suv" delay={.4} className="-mt-[0.12em]" />
           </motion.div>
         </motion.div>
 

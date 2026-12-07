@@ -23,11 +23,9 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
   const { language, setLanguage, t } = useLanguage();
   const { settings } = useData();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeHomeSection, setActiveHomeSection] = useState('home');
   const rafRef = useRef<number | null>(null);
-  const lastY = useRef(0);
 
   const navItems: NavItem[] = useMemo(() => [
     { label: t('home'), path: '/', sectionId: 'home' },
@@ -38,19 +36,13 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
     { label: t('contact'), path: '/contact', sectionId: 'contact-home' },
   ], [language]);
 
-  // Glass bar after a little scroll; hide on fast downward scroll, show on upward.
+  // Navbar doim joyida qotib turadi; biroz scroll'dan keyin faqat shisha fon paydo bo'ladi.
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setIsScrolled(y > 24);
-      setHidden(y > 400 && y > lastY.current + 4 && !mobileMenuOpen);
-      if (y < lastY.current - 4 || y < 400) setHidden(false);
-      lastY.current = y;
-    };
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [mobileMenuOpen]);
+  }, []);
 
   useEffect(() => { setMobileMenuOpen(false); }, [currentPath]);
 
@@ -144,16 +136,16 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
     <>
       <motion.header
         initial={{ y: -40, opacity: 0 }}
-        animate={{ y: hidden ? -110 : 0, opacity: 1 }}
+        animate={{ y: 0, opacity: 1 }}
         transition={{ duration: .6, ease: EASE }}
         className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
       >
         <div
-          className={`mx-auto flex max-w-[86rem] items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2 transition-all duration-500 sm:pl-6 ${
+          className={`mx-auto flex max-w-[86rem] items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-6 ${
             solid ? 'glass-dark shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)]' : 'border border-transparent'
           }`}
         >
-          <button onClick={() => handleNavClick(navItems[0])} className="shrink-0" aria-label="SANSO bosh sahifa">
+          <button onClick={() => handleNavClick(navItems[0])} className="shrink-0" aria-label="SunSuv bosh sahifa">
             <SansoLogo />
           </button>
 
@@ -172,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
                     <motion.span
                       layoutId="sanso-nav-active"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[var(--lime)] shadow-[0_0_24px_rgba(200,241,105,.55)]"
+                      className="absolute inset-0 rounded-full bg-[var(--lime)] shadow-[0_0_24px_rgba(244,122,32,.55)]"
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>

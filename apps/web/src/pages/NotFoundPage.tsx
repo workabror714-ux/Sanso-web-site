@@ -12,7 +12,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
   const { language, t } = useLanguage();
 
   useSeo({
-    title: language === 'ru' ? 'Страница не найдена | SANSO Solar' : 'Sahifa topilmadi | SANSO Solar',
+    title: language === 'ru' ? 'Страница не найдена | SunSuv' : 'Sahifa topilmadi | SunSuv',
     description: language === 'ru' ? 'Запрошенная страница не существует.' : "So'ralgan sahifa mavjud emas.",
   });
 

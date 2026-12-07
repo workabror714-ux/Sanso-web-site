@@ -41,7 +41,7 @@ export const ContactSection: React.FC = () => {
     <section id="contact-home" className="scroll-mt-28 bg-[var(--paper)] px-2 pb-2 sm:px-3 sm:pb-3">
       <div className="relative overflow-hidden rounded-[36px] bg-[var(--ink)] text-white">
         {bg && <img src={bg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />}
-        <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(14,16,13,.96)_20%,rgba(14,16,13,.6)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(8,19,37,.96)_20%,rgba(8,19,37,.6)_100%)]" />
         <SunMark className="pointer-events-none absolute -bottom-40 -right-40 h-[520px] w-[520px] text-[var(--lime)]/[0.08] animate-spin-slow" />
 
         <div className="sanso-container relative grid gap-12 py-20 sm:py-28 lg:grid-cols-[1.1fr_.9fr] lg:items-center">

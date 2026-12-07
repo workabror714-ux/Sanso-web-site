@@ -60,7 +60,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
       <div className="sanso-container">
         <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
           <div>
-            <FadeUp><div className="kicker">{language === 'ru' ? 'О SANSO' : 'SANSO haqida'}</div></FadeUp>
+            <FadeUp><div className="kicker">{language === 'ru' ? 'О SunSuv' : 'SunSuv haqida'}</div></FadeUp>
             <div className="mt-8"><ScrollLitText text={statement} /></div>
             <FadeUp i={2} className="mt-10 flex flex-wrap items-center gap-5">
               <ArrowButton variant="lime" onClick={() => onNavigate('/about')}>

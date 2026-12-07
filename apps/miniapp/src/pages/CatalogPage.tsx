@@ -41,7 +41,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ onOpenProduct }) => {
           <div className="flex items-center gap-2">
             <SunMark className="h-7 w-7 text-[#C8F169] animate-spin-slow" />
             <div className="leading-none">
-              <p className="text-[1.2rem] font-medium tracking-[-0.04em] text-white">Sanso</p>
+              <p className="text-[1.2rem] font-medium tracking-[-0.04em] text-white">SunSuv</p>
               <p className="mt-0.5 text-[9px] uppercase tracking-[0.18em] text-white/50">Solar System</p>
             </div>
           </div>

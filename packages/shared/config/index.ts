@@ -1,5 +1,5 @@
 export const APP_CONFIG = {
-  companyName: 'SANSO SOLAR UZBEKISTAN',
+  companyName: 'SUNSUV UZBEKISTAN',
   defaultLanguage: 'uz',
   apiPrefix: '/api',
   supportedLanguages: ['uz', 'ru'] as const,

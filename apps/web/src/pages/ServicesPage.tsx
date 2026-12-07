@@ -16,9 +16,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate, onOpenCo
   const { language, t } = useLanguage();
 
   useSeo({
-    title: 'Xizmatlar — montaj va servis | Солнечный водонагреватель SANSO',
+    title: 'Xizmatlar — montaj va servis | Солнечный водонагреватель SunSuv',
     description:
-      'Солнечный водонагреватель SANSO монтажи, кафолат ва техник хизмат курсатиш. Профессиональная установка и обслуживание солнечных водонагревателей.',
+      'Солнечный водонагреватель SunSuv монтажи, кафолат ва техник хизмат курсатиш. Профессиональная установка и обслуживание солнечных водонагревателей.',
     path: '/services',
   });
 

@@ -34,14 +34,14 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ categorySlug, onNaviga
   useSeo(
     activeCategory
       ? {
-          title: `${getLoc(activeCategory, 'name')} — солнечный водонагреватель SANSO narxi`,
-          description: `${getLoc(activeCategory, 'description') || ''} Солнечные водонагреватели SANSO — нархлари ва хусусиятлари.`.trim(),
+          title: `${getLoc(activeCategory, 'name')} — солнечный водонагреватель SunSuv narxi`,
+          description: `${getLoc(activeCategory, 'description') || ''} Солнечные водонагреватели SunSuv — нархлари ва хусусиятлари.`.trim(),
           path: `/catalog/${activeCategory.slug}`,
         }
       : {
-          title: 'Katalog — Солнечный водонагреватель SANSO narxlari',
+          title: 'Katalog — Солнечный водонагреватель SunSuv narxlari',
           description:
-            'SANSO quyosh suv isitgichlari katalogi: bosimli, bosimsiz va SPLIT tizimlar. Цены на солнечные водонагреватели SANSO в Узбекистане.',
+            'SunSuv quyosh suv isitgichlari katalogi: bosimli, bosimsiz va SPLIT tizimlar. Цены на солнечные водонагреватели SunSuv в Узбекистане.',
           path: '/catalog',
         }
   );
@@ -99,7 +99,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ categorySlug, onNaviga
       <PageHero
         kicker={t('catalogKicker')}
         title={activeCategory ? getLoc(activeCategory, 'name') : t('catalog')}
-        subtitle={activeCategory ? getLoc(activeCategory, 'description') : (language === 'ru' ? 'Напорные, безнапорные и SPLIT-системы SANSO.' : 'SANSO bosimli, bosimsiz va SPLIT tizimlari.')}
+        subtitle={activeCategory ? getLoc(activeCategory, 'description') : (language === 'ru' ? 'Напорные, безнапорные и SPLIT-системы SunSuv.' : 'SunSuv bosimli, bosimsiz va SPLIT tizimlari.')}
         image={heroImage}
         crumbs={[
           { label: t('home'), onClick: () => onNavigate('/') },
@@ -111,7 +111,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({ categorySlug, onNaviga
 
       <div className="sanso-container">
         {/* Sticky filter bar */}
-        <div className="sticky top-24 z-30 -mt-8 mb-10 rounded-[28px] border border-[var(--border)] bg-white/85 p-3 shadow-[0_20px_50px_-30px_rgba(14,16,13,.4)] backdrop-blur-xl sm:p-4">
+        <div className="sticky top-24 z-30 -mt-8 mb-10 rounded-[28px] border border-[var(--border)] bg-white/85 p-3 shadow-[0_20px_50px_-30px_rgba(8,19,37,.4)] backdrop-blur-xl sm:p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />

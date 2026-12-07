@@ -17,9 +17,9 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate, onOpenCo
   const { projects, isLoading } = useData();
 
   useSeo({
-    title: 'Loyihalar — SANSO солнечный водонагреватель portfoliosi',
+    title: 'Loyihalar — SunSuv солнечный водонагреватель portfoliosi',
     description:
-      'SANSO quyosh suv isitgichlari bilan amalga oshirilgan loyihalar. Реализованные проекты солнечных водонагревателей SANSO в Узбекистане.',
+      'SunSuv quyosh suv isitgichlari bilan amalga oshirilgan loyihalar. Реализованные проекты солнечных водонагревателей SunSuv в Узбекистане.',
     path: '/projects',
   });
 
@@ -33,8 +33,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ onNavigate, onOpenCo
         image={activeProjects[0]?.imageUrl}
         crumbs={[{ label: t('home'), onClick: () => onNavigate('/') }, { label: t('projects') }]}
         subtitle={language === 'ru'
-          ? 'Объекты, оснащённые солнечными водонагревателями SANSO.'
-          : 'SANSO quyosh suv isitgichlari o‘rnatilgan obyektlar.'}
+          ? 'Объекты, оснащённые солнечными водонагревателями SunSuv.'
+          : 'SunSuv quyosh suv isitgichlari o‘rnatilgan obyektlar.'}
       >
         <ArrowButton onClick={onOpenConsultation}>{language === 'ru' ? 'Хочу такой же' : 'Menga ham shunday'}</ArrowButton>
       </PageHero>

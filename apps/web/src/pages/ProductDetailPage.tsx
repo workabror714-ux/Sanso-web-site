@@ -77,7 +77,7 @@ const RichDescription: React.FC<{ text: string }> = ({ text }) => {
       continue;
     }
 
-    // All-caps heading  e.g. "ISHLASH PRINSIPИ" or "SANSO SOLAR AFZALLIKLARI"
+    // All-caps heading  e.g. "ISHLASH PRINSIPИ" or "SUNSUV AFZALLIKLARI"
     if (isAllCapsLine(line)) {
       blocks.push({ kind: 'heading', text: line });
       continue;
@@ -150,6 +150,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
   const [zoomActive, setZoomActive] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
+  const lastPointerType = useRef('mouse');
 
   // useSeo must run on every render (Rules of Hooks) -- it cannot sit after
   // the "product not found" early return below, so it is called here first
@@ -168,7 +170,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
         name: getLoc(product, 'title'),
         description: getLoc(product, 'shortDesc') || getLoc(product, 'title'),
         ...(product.images?.length ? { image: product.images } : {}),
-        brand: { '@type': 'Brand', name: 'SANSO' },
+        brand: { '@type': 'Brand', name: 'SunSuv' },
         ...(product.priceUZS
           ? {
               offers: {
@@ -187,8 +189,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
 
   useSeo({
     title: product
-      ? `${getLoc(product, 'title')} — narxi va xususiyatlari | Солнечный водонагреватель SANSO`
-      : 'SANSO solar suv isitgichlari',
+      ? `${getLoc(product, 'title')} — narxi va xususiyatlari | Солнечный водонагреватель SunSuv`
+      : 'SunSuv solar suv isitgichlari',
     description: product ? (getLoc(product, 'shortDesc') || getLoc(product, 'title')) : undefined,
     path: product ? `/product/${product.slug}` : undefined,
     jsonLd: productJsonLd,
@@ -246,7 +248,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
   const images = product.images?.length ? product.images : [];
   const resetZoom = () => {
     setZoomActive(false);
-    if (imgRef.current) { imgRef.current.style.transform = ''; imgRef.current.style.transformOrigin = ''; }
+    if (zoomRef.current) { zoomRef.current.style.transform = ''; zoomRef.current.style.transformOrigin = ''; }
+  };
+  const zoomAt = (e: React.PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+    if (!zoomActive) setZoomActive(true);
+    if (zoomRef.current) {
+      zoomRef.current.style.transformOrigin = `${x}% ${y}%`;
+      zoomRef.current.style.transform = 'scale(2.2)';
+    }
   };
 
   return (
@@ -275,43 +287,43 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
             {/* Gallery */}
             <div className="flex flex-col gap-3">
               <motion.div
-                initial={{ opacity: 0, scale: .97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: .9, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, scale: .9, y: 40 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
                 className={`relative h-[380px] overflow-hidden rounded-[24px] bg-[var(--paper)] sm:h-[560px] ${zoomActive ? 'cursor-zoom-out' : 'group cursor-zoom-in'}`}
+                // Kompyuterda: sichqoncha ustiga kelganda lupa kabi kattalashadi va kursorga ergashadi.
+                onPointerEnter={(e) => { if (e.pointerType === 'mouse') zoomAt(e); }}
+                onPointerMove={(e) => { if (e.pointerType === 'mouse' || zoomActive) zoomAt(e); }}
+                onPointerLeave={(e) => { if (e.pointerType === 'mouse') resetZoom(); }}
+                // Telefonda: bosish bilan yoqiladi / o'chiriladi.
+                onPointerDown={(e) => { lastPointerType.current = e.pointerType; }}
                 onClick={(e) => {
-                  if (zoomActive) { resetZoom(); return; }
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const x = ((e.clientX - rect.left) / rect.width) * 100;
-                  const y = ((e.clientY - rect.top) / rect.height) * 100;
-                  setZoomActive(true);
-                  if (imgRef.current) { imgRef.current.style.transformOrigin = `${x}% ${y}%`; imgRef.current.style.transform = 'scale(2.5)'; }
+                  if (lastPointerType.current === 'mouse') return;
+                  if (zoomActive) resetZoom(); else zoomAt(e);
                 }}
-                onMouseMove={(e) => {
-                  if (!zoomActive || !imgRef.current) return;
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
-                  const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
-                  imgRef.current.style.transformOrigin = `${x}% ${y}%`;
-                }}
-                onMouseLeave={() => { if (zoomActive) resetZoom(); }}
               >
                 <div className="absolute inset-x-[20%] bottom-10 h-12 rounded-full bg-black/10 blur-2xl" />
-                <AnimatePresence mode="wait">
-                  {images[selectedImageIndex] && (
-                    <motion.img
-                      key={selectedImageIndex}
-                      ref={imgRef}
-                      src={images[selectedImageIndex]}
-                      alt={getLoc(product, 'title')}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ duration: .45 }}
-                      className="relative h-full w-full object-contain object-center p-6 transition-transform duration-200 sm:p-10"
-                    />
-                  )}
-                </AnimatePresence>
+                <div
+                  ref={zoomRef}
+                  className="relative h-full w-full transition-transform duration-300 ease-out will-change-transform"
+                >
+                  <AnimatePresence mode="wait">
+                    {images[selectedImageIndex] && (
+                      <motion.img
+                        key={selectedImageIndex}
+                        ref={imgRef}
+                        src={images[selectedImageIndex]}
+                        alt={getLoc(product, 'title')}
+                        // Sahifa ochilganda: rasm kattadan joyiga "zoom" bo'lib tushadi
+                        initial={{ opacity: 0, scale: 1.35, filter: 'blur(14px)' }}
+                        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                        exit={{ opacity: 0, scale: .92, filter: 'blur(8px)' }}
+                        transition={{ duration: 1.05, delay: .15, ease: [0.22, 1, 0.36, 1] }}
+                        className="relative h-full w-full object-contain object-center p-6 sm:p-10"
+                      />
+                    )}
+                  </AnimatePresence>
+                </div>
                 {!zoomActive && (
                   <div className="pointer-events-none absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-[var(--ink)] text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     <ZoomIn className="h-5 w-5" />
@@ -436,8 +448,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug, onNa
               <h3 className="mt-8 text-[1.4rem] font-medium tracking-[-0.02em]">{language === 'ru' ? 'Гарантия и сервис' : 'Kafolat va servis'}</h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]/70">
                 {language === 'ru'
-                  ? 'Уточняйте условия гарантии и обслуживания у специалиста SANSO.'
-                  : 'Kafolat va servis shartlarini SANSO mutaxassisidan aniqlashtiring.'}
+                  ? 'Уточняйте условия гарантии и обслуживания у специалиста SunSuv.'
+                  : 'Kafolat va servis shartlarini SunSuv mutaxassisidan aniqlashtiring.'}
               </p>
               <div className="mt-6">
                 <ArrowButton variant="dark" onClick={() => onOpenConsultation(product)}>

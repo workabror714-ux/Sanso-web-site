@@ -42,8 +42,8 @@ export const CertificatesSection: React.FC = () => {
           </h2>
           <p className="mt-4 text-sm sm:text-base leading-relaxed text-[var(--muted-dark)]">
             {language === 'ru'
-              ? 'Продукция SANSO производится заводом, подтвердившим соответствие ISO 9001, ISO 14001, ISO 45001, а также национальным сертификатам качества и энергоэффективности Китая.'
-              : 'SANSO mahsulotlari ISO 9001, ISO 14001, ISO 45001 xalqaro standartlariga, shuningdek Xitoyning milliy sifat va energiya tejamkorligi sertifikatlariga mos ishlab chiqariladi.'}
+              ? 'Продукция SunSuv производится заводом, подтвердившим соответствие ISO 9001, ISO 14001, ISO 45001, а также национальным сертификатам качества и энергоэффективности Китая.'
+              : 'SunSuv mahsulotlari ISO 9001, ISO 14001, ISO 45001 xalqaro standartlariga, shuningdek Xitoyning milliy sifat va energiya tejamkorligi sertifikatlariga mos ishlab chiqariladi.'}
           </p>
         </div>
       </div>

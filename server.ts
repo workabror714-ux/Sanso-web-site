@@ -27,7 +27,7 @@ const initialSiteSettings = {
 
 
 /**
- * Persistence layer for SANSO's admin-editable content, backed by Neon
+ * Persistence layer for SunSuv's admin-editable content, backed by Neon
  * Postgres over Neon's HTTP driver (no TCP/native bindings). Kept inline
  * in server.ts (rather than a separate module) because Vercel's Node
  * function packaging for this project was not including newly added
@@ -264,7 +264,7 @@ async function sendTelegramNotification(lead: any) {
   // came from.
   const sourceLabel = lead.source === 'telegram-miniapp' ? 'Bot' : 'Sayt';
 
-  const message = `☀️ <b>YANGI SANSO SOLAR SO‘ROVI</b>\n\n` +
+  const message = `☀️ <b>YANGI SUNSUV SO‘ROVI</b>\n\n` +
     `👤 <b>Mijoz:</b> ${lead.fullName}\n` +
     `📞 <b>Telefon:</b> <code>${lead.phone}</code>\n` +
     `📦 <b>Mahsulot:</b> ${lead.productName || 'Umumiy konsultatsiya'}\n` +
@@ -1165,10 +1165,10 @@ async function startServer() {
 
     const description =
       (req.body?.description as string) ||
-      "SANSO - quyosh energiyasi bilan ishlaydigan suv isitgichlari ishlab chiqaruvchi. Katalog, narxlar va buyurtma shu bot orqali.";
+      "SunSuv - quyosh energiyasi bilan ishlaydigan suv isitgichlari ishlab chiqaruvchi. Katalog, narxlar va buyurtma shu bot orqali.";
     const shortDescription =
       (req.body?.shortDescription as string) ||
-      "SANSO rasmiy boti. Quyosh suv isitgichlari katalogi, narxlar va buyurtma.";
+      "SunSuv rasmiy boti. Quyosh suv isitgichlari katalogi, narxlar va buyurtma.";
 
     try {
       const [descRes, shortDescRes] = await Promise.all([
@@ -1220,7 +1220,7 @@ async function startServer() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: chatId,
-            text: "SANSO SOLAR botiga xush kelibsiz! ☀️\n\nQuyosh suv isitgichlari katalogini ko'rish, mahsulot tanlash va buyurtma berish uchun pastdagi tugmani bosing.",
+            text: "SunSuv botiga xush kelibsiz! ☀️\n\nQuyosh suv isitgichlari katalogini ko'rish, mahsulot tanlash va buyurtma berish uchun pastdagi tugmani bosing.",
             reply_markup: {
               inline_keyboard: [[
                 { text: '🛍️ Katalogni ochish', web_app: { url: `${origin}/bot?v=${BUILD_VERSION}` } },
@@ -1244,7 +1244,7 @@ async function startServer() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             chat_id: chatId,
-            text: `✅ Ushbu guruh endi SANSO SOLAR buyurtma bildirishnomalarini qabul qiladi.\n\nGuruh ID: <code>${chatId}</code>`,
+            text: `✅ Ushbu guruh endi SunSuv buyurtma bildirishnomalarini qabul qiladi.\n\nGuruh ID: <code>${chatId}</code>`,
             parse_mode: 'HTML',
           }),
         });
@@ -1272,7 +1272,7 @@ async function startServer() {
 
   if (process.env.VERCEL !== '1') {
     app.listen(PORT, '0.0.0.0', () => {
-      console.log(`[SANSO SOLAR Server] Server listening on http://0.0.0.0:${PORT}`);
+      console.log(`[SUNSUV Server] Server listening on http://0.0.0.0:${PORT}`);
     });
   }
 }

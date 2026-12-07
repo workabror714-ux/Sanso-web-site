@@ -29,7 +29,7 @@ export const WhySanso: React.FC = () => {
         <SectionHeading
           align="center"
           kicker={t('whySansoKicker')}
-          title={language === 'ru' ? 'Почему выбирают SANSO' : 'Nega aynan SANSO'}
+          title={language === 'ru' ? 'Почему выбирают SunSuv' : 'Nega aynan SunSuv'}
         />
 
         <div className="mt-12 grid gap-3 sm:mt-16 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">

@@ -108,8 +108,8 @@ export const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, product, 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
           <div>
-            <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#7FD8C7]">
-              SANSO SOLAR • UZBEKISTAN
+            <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#F9A15E]">
+              SUNSUV • UZBEKISTAN
             </span>
             <h3 className="text-lg font-bold text-white">
               {product ? t('buyNow') : t('consultation')}
@@ -149,14 +149,14 @@ export const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, product, 
                     className="w-14 h-14 object-cover rounded-md flex-shrink-0 bg-white"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs text-[#7FD8C7] font-bold uppercase tracking-wider">
-                      {categoryName || 'Sanso Solar'}
+                    <p className="text-xs text-[#F9A15E] font-bold uppercase tracking-wider">
+                      {categoryName || 'SunSuv'}
                     </p>
                     <p className="text-sm font-bold truncate text-white">
                       {getLoc(product, 'title')}
                     </p>
                     <p className="text-xs text-[var(--amber)] font-mono-num font-bold mt-0.5">
-                      {product.priceUSD ? `$${product.priceUSD}` : (product.priceUZS ? `${product.priceUZS.toLocaleString()} UZS` : 'SANSO SOLAR')}
+                      {product.priceUSD ? `$${product.priceUSD}` : (product.priceUZS ? `${product.priceUZS.toLocaleString()} UZS` : 'SUNSUV')}
                     </p>
                   </div>
                 </div>
@@ -246,8 +246,8 @@ export const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, product, 
                 <ShieldCheck className="w-4 h-4 text-[var(--teal)] flex-shrink-0" />
                 <span>
                   {language === 'ru'
-                    ? 'Ваши данные защищены и передаются напрямую инженерам Sanso Solar'
-                    : 'Ma’lumotlaringiz maxfiy saqlanadi va bevosita Sanso Solar muhandislariga yuboriladi'}
+                    ? 'Ваши данные защищены и передаются напрямую инженерам SunSuv'
+                    : 'Ma’lumotlaringiz maxfiy saqlanadi va bevosita SunSuv muhandislariga yuboriladi'}
                 </span>
               </div>
 

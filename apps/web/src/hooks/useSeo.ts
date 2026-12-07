@@ -44,7 +44,7 @@ function upsertProductJsonLd(jsonLd: Record<string, unknown> | undefined) {
 }
 
 export interface SeoInput {
-  /** Page title WITHOUT the "| SANSO" suffix -- that is appended automatically. */
+  /** Page title WITHOUT the "| SunSuv" suffix -- that is appended automatically. */
   title: string;
   description?: string;
   /** Path starting with "/", e.g. "/catalog/bosimsiz". Defaults to the current location. */
@@ -68,7 +68,7 @@ export interface SeoInput {
  */
 export function useSeo({ title, description, path, jsonLd }: SeoInput) {
   useEffect(() => {
-    // Every per-page title passed into this hook already includes "SANSO"
+    // Every per-page title passed into this hook already includes "SunSuv"
     // (see Home/Catalog/Product/About/... callers) -- do not also append a
     // brand suffix here, or it shows up twice in the tab title and SERP.
     document.title = title;

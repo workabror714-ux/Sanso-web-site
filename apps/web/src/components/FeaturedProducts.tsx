@@ -21,11 +21,11 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({ onNavigate, 
   return (
     <section className="bg-[var(--paper)] pb-24 sm:pb-32">
       <div className="sanso-container">
-        <div className="rounded-[36px] bg-[#E7E9E1] p-5 sm:p-8 lg:p-12">
+        <div className="rounded-[36px] bg-[#E3E9F2] p-5 sm:p-8 lg:p-12">
           <SectionHeading
             kicker={t('featuredProducts')}
             title={language === 'ru' ? 'Популярные модели' : 'Eng ko‘p tanlanadigan modellar'}
-            subtitle={language === 'ru' ? 'Актуальные модели и цены из каталога SANSO.' : 'SANSO katalogidagi dolzarb model va narxlar.'}
+            subtitle={language === 'ru' ? 'Актуальные модели и цены из каталога SunSuv.' : 'SunSuv katalogidagi dolzarb model va narxlar.'}
             action={<ArrowButton variant="dark" onClick={() => onNavigate('/catalog')}>{t('viewProducts')}</ArrowButton>}
           />
           <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
