@@ -1,9 +1,10 @@
-import React, { Fragment, useMemo, useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring, useMotionValue } from 'motion/react';
-import { ArrowUpRight, Play } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
-import { ArrowButton, CountUp, SunMark } from './ui';
+import type { Category, Product } from '../types';
+import { ArrowButton } from './ui';
 
 interface HeroProps {
   onNavigate: (path: string) => void;
@@ -11,311 +12,334 @@ interface HeroProps {
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const DEFAULT_HERO_IMAGE = '/images/hero/hero-solar.jpg';
+const AUTOPLAY_MS = 7000;
 
-const BigWord: React.FC<{ word: string; delay: number; className?: string }> = ({ word, delay, className = '' }) => (
-  <span className={`inline-flex overflow-hidden pb-[0.14em] ${className}`}>
-    {word.split('').map((ch, i) => (
-      <motion.span
-        key={i}
-        className="inline-block"
-        initial={{ y: '105%', opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1.1, delay: delay + i * 0.055, ease: EASE }}
-      >
-        {ch}
-      </motion.span>
-    ))}
-  </span>
-);
+/**
+ * Har bir kategoriya slaydining fon rangi (SunSuv logosi ranglari + "suv" rangi).
+ * Kategoriya almashganda fon shu ranglar orasida silliq o'zgaradi.
+ */
+const THEMES = [
+  { swatch: '#F47A20', bg: 'radial-gradient(120% 90% at 50% 45%, #FF9B45 0%, #F47A20 38%, #B94A08 78%, #6E2A04 100%)' },
+  { swatch: '#1F5FBF', bg: 'radial-gradient(120% 90% at 50% 45%, #4F93F0 0%, #1F5FBF 40%, #0F3577 78%, #071A3D 100%)' },
+  { swatch: '#12A0B0', bg: 'radial-gradient(120% 90% at 50% 45%, #3FD0DC 0%, #12A0B0 40%, #0A6470 78%, #04333A 100%)' },
+];
+const LOADING_BG = 'radial-gradient(120% 90% at 50% 45%, #16305E 0%, #0C1D3D 50%, #081325 100%)';
+
+interface Slide {
+  category: Category;
+  products: Product[]; // narxi bo'yicha saralangan (kichik hajmdan kattaga)
+}
+
+/** "Bosimli quyosh suv isitgichi, 200 litr" -> 200 (litr); topilmasa null */
+const capacityOf = (p: Product): number | null => {
+  const spec = p.specs?.find((s) => /\d+\s*(l|л|litr)/i.test(s.valueUz || ''));
+  const m = `${spec?.valueUz || ''} ${p.titleUz || ''}`.match(/(\d{2,4})\s*(l\b|л|litr)/i);
+  return m ? Number(m[1]) : null;
+};
+const capacityLabel = (p: Product, idx: number) => {
+  const c = capacityOf(p);
+  return c ? `${c} L` : `#${idx + 1}`;
+};
+
+const formatPrice = (p: Product | undefined, ru: boolean) => {
+  if (!p) return '';
+  if (p.priceUZS) return `${p.priceUZS.toLocaleString('ru-RU')} ${ru ? 'сум' : "so'm"}`;
+  if (p.priceUSD) return `$${p.priceUSD}`;
+  return '';
+};
 
 export const Hero: React.FC<HeroProps> = ({ onNavigate, onOpenConsultation }) => {
   const { language, t, getLoc } = useLanguage();
-  const { banners, products, categories } = useData();
-  const banner = banners.find((b) => b.active) || banners[0];
+  const { products, categories } = useData();
+  const ru = language === 'ru';
 
-  // Matn faqat admin paneldagi banner'dan keladi -- statik matn yo'q.
-  const titleText = banner ? getLoc(banner, 'title') : '';
-  const subtitle = banner ? getLoc(banner, 'subtitle') : '';
-  const badge = banner ? getLoc(banner, 'badge') : '';
-  const buttonText = banner ? getLoc(banner, 'buttonText') : '';
-  const titleLines = titleText ? titleText.split('\n') : [];
+  // ── Slaydlar: har bir faol kategoriya + undagi rasmli mahsulotlar (admin paneldan) ──
+  const slides: Slide[] = useMemo(() => {
+    const active = products.filter((p) => p.active !== false && p.images?.[0]);
+    return [...categories]
+      .filter((c) => c.active)
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+      .map((category) => ({
+        category,
+        products: active
+          .filter((p) => p.categoryId === category.id)
+          // Hajm bo'yicha (100 L -> 300 L); hajm yozilmagan bo'lsa narx bo'yicha
+          .sort((a, b) => ((capacityOf(a) ?? 0) - (capacityOf(b) ?? 0)) || ((a.priceUZS || a.priceUSD || 0) - (b.priceUZS || b.priceUSD || 0))),
+      }))
+      .filter((s) => s.products.length > 0);
+  }, [products, categories]);
 
-  const activeProducts = useMemo(() => products.filter((p) => p.active !== false), [products]);
-  const inStockPct = activeProducts.length
-    ? Math.round((activeProducts.filter((p) => p.inStock !== false).length / activeProducts.length) * 100)
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [variantByCat, setVariantByCat] = useState<Record<string, number>>({});
+  const [paused, setPaused] = useState(false);
+
+  const count = slides.length;
+  const current = count ? index % count : 0;
+  const slide = count ? slides[current] : undefined;
+  const theme = THEMES[current % THEMES.length];
+  // Standart: kategoriyadagi eng katta (oxirgi) model ko'rsatiladi
+  const variantIdx = slide
+    ? Math.min(variantByCat[slide.category.id] ?? slide.products.length - 1, slide.products.length - 1)
     : 0;
-  const activeCats = categories.filter((c) => c.active).length;
-  const spotlight = activeProducts.find((p) => p.featured) || activeProducts[0];
-  const sceneImage = !banner?.bgImageUrl ? (spotlight?.images?.[0] || activeProducts.find((p) => p.images?.[0])?.images?.[0]) : undefined;
-  const useProductScene = Boolean(sceneImage);
+  const product = slide?.products[variantIdx];
+
+  const go = useCallback((next: number, dir?: number) => {
+    if (!count) return;
+    setDirection(dir ?? (next >= current ? 1 : -1));
+    setIndex(((next % count) + count) % count);
+  }, [count, current]);
+  const nextSlide = useCallback(() => go(current + 1, 1), [go, current]);
+  const prevSlide = useCallback(() => go(current - 1, -1), [go, current]);
+
+  const pickVariant = (i: number) => {
+    if (!slide) return;
+    setDirection(i >= variantIdx ? 1 : -1);
+    setVariantByCat((v) => ({ ...v, [slide.category.id]: i }));
+  };
+
+  // Avtomatik aylanish (sichqoncha ustida bo'lsa to'xtaydi)
+  useEffect(() => {
+    if (count < 2 || paused) return;
+    const id = window.setTimeout(nextSlide, AUTOPLAY_MS);
+    return () => window.clearTimeout(id);
+  }, [count, paused, nextSlide, variantIdx]);
 
   // Scroll parallax
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.08, 1.25]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
-  const wordY = useTransform(scrollYProgress, [0, 1], ['0%', '-35%']);
-  const contentOpacity = useTransform(scrollYProgress, [0, .7], [1, 0]);
-  const productY = useTransform(scrollYProgress, [0, 1], ['0%', '-18%']);
+  const productY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const wordY = useTransform(scrollYProgress, [0, 1], ['0%', '-30%']);
+  const contentOpacity = useTransform(scrollYProgress, [0, .65], [1, 0]);
 
-  // Pointer parallax for the giant word
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 60, damping: 18 });
-  const sy = useSpring(my, { stiffness: 60, damping: 18 });
-  const onMove = (e: React.MouseEvent) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set(((e.clientX - r.left) / r.width - .5) * 24);
-    my.set(((e.clientY - r.top) / r.height - .5) * 14);
+  const slideVariants = {
+    enter: (dir: number) => ({ x: dir > 0 ? '60%' : '-60%', opacity: 0, rotate: dir > 0 ? 8 : -8, scale: .8 }),
+    center: { x: 0, opacity: 1, rotate: 0, scale: 1 },
+    exit: (dir: number) => ({ x: dir > 0 ? '-60%' : '60%', opacity: 0, rotate: dir > 0 ? -8 : 8, scale: .8 }),
   };
 
-  const handleCta = () => {
-    if (banner?.buttonLink) {
-      if (/^https?:\/\//.test(banner.buttonLink)) window.location.href = banner.buttonLink;
-      else onNavigate(banner.buttonLink);
-      return;
-    }
-    onOpenConsultation();
-  };
+  const roundBtn = 'grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-[var(--ink)]';
 
   return (
-    <section ref={ref} id="home" className="relative p-2 sm:p-3" onMouseMove={onMove}>
-      <div className="relative flex min-h-[calc(100svh-16px)] flex-col overflow-hidden rounded-[28px] bg-[var(--ink)] sm:min-h-[calc(100svh-24px)] sm:rounded-[36px]">
-        {/* ── Background ──
-            1) Admin panelda banner rasmi bo'lsa -- o'sha foto.
-            2) Bo'lmasa -- SunSuv ranglaridagi osmon + saytdagi haqiqiy kollektor rasmi (pastda).
-            3) Mahsulot ham bo'lmasa -- standart foto. */}
-        <motion.div style={{ scale: bgScale, y: bgY }} className="absolute inset-0">
-          {useProductScene ? (
-            <div className="relative h-full w-full overflow-hidden bg-[linear-gradient(180deg,#061633_0%,#0F3C86_34%,#2F6FCB_58%,#8DA6CF_76%,#F3A867_90%,#F47A20_100%)]">
-              <motion.div
-                animate={{ scale: [1, 1.08, 1], opacity: [.85, 1, .85] }}
-                transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute bottom-[-18%] left-1/2 h-[70vh] w-[90vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,196,120,.95),rgba(244,122,32,.55)_45%,transparent_75%)] blur-2xl"
-              />
-              <div className="bg-line-grid-dark absolute inset-0 opacity-40 [mask-image:linear-gradient(180deg,#000_0%,transparent_70%)]" />
-            </div>
-          ) : (
-            <motion.img
-              src={banner?.bgImageUrl || DEFAULT_HERO_IMAGE}
-              alt=""
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.8, ease: EASE }}
-              className="h-full w-full object-cover object-[center_60%]"
-            />
-          )}
-        </motion.div>
-        {/* Fonni biroz to'qlashtirish -- katta so'z va pastki matn o'qilsin */}
-        <div className="pointer-events-none absolute inset-0 bg-[#081325]/25" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45)_0%,rgba(0,0,0,.08)_30%,rgba(0,0,0,0)_50%,rgba(0,0,0,.78)_100%)]" />
-        <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-overlay" />
-
-        {/* ── Haqiqiy kollektor rasmi (admin paneldagi mahsulotdan) ── */}
-        {useProductScene && (
+    <section
+      ref={ref}
+      id="home"
+      className="relative p-2 sm:p-3"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="relative flex min-h-[calc(100svh-16px)] flex-col overflow-hidden rounded-[28px] bg-[#081325] sm:min-h-[calc(100svh-24px)] sm:rounded-[36px]">
+        {/* ── Fon: kategoriya rangiga qarab silliq almashadi (hech qanday foto yo'q) ── */}
+        <AnimatePresence initial={false}>
           <motion.div
-            style={{ y: productY }}
-            className="pointer-events-none absolute inset-x-0 top-[24vh] z-[15] flex justify-center sm:top-[20vh]"
-            aria-hidden
-          >
-            <div className="animate-float">
-            <motion.img
-              src={sceneImage}
-              alt=""
-              initial={{ opacity: 0, y: 120, scale: .85 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 1.6, delay: .55, ease: EASE }}
-              className="h-[clamp(240px,52vh,640px)] w-auto max-w-[86vw] object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,.55)]"
-            />
-            </div>
-          </motion.div>
-        )}
+            key={slide ? `bg-${current}` : 'bg-loading'}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.1, ease: 'easeInOut' }}
+            className="absolute inset-0"
+            style={{ background: slide ? theme.bg : LOADING_BG }}
+          />
+        </AnimatePresence>
+        <div className="bg-noise pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.28)_0%,rgba(0,0,0,0)_25%,rgba(0,0,0,0)_60%,rgba(0,0,0,.38)_100%)]" />
 
-        {/* ── Giant display word ── */}
+        {/* ── Orqada katta "SunSuv" yozuvi ── */}
         <motion.div
           style={{ y: wordY }}
-          className="pointer-events-none relative z-10 mt-[16vh] select-none px-4 sm:mt-[18vh] sm:px-8"
           aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-[16vh] z-[1] select-none text-center"
         >
-          <motion.div
-            style={{ x: sx, y: sy }}
-            className="display-xl flex items-start justify-center whitespace-nowrap text-[clamp(4.2rem,17.5vw,19rem)] text-white"
+          <motion.span
+            initial={{ opacity: 0, scale: .92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.4, ease: EASE }}
+            className="display-xl inline-block whitespace-nowrap text-[clamp(5rem,22vw,24rem)] text-white/[0.14]"
           >
-            {/* SunSuv logosidagi ranglar: "Sun" -- to'q sariq, "Suv" -- oq */}
-            <BigWord word="Sun" delay={.2} className="text-[var(--lime)]" />
-            <BigWord word="Suv" delay={.4} className="-mt-[0.12em]" />
-          </motion.div>
+            SunSuv
+          </motion.span>
         </motion.div>
 
-        {/* ── Bottom content ── */}
-        <motion.div style={{ opacity: contentOpacity }} className="relative z-20 mt-auto grid gap-8 px-5 pb-6 sm:px-8 sm:pb-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:px-12 lg:pb-12">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .6, delay: .9, ease: EASE }}
-              className="kicker-dark"
-            >
-              {badge || t('heroKicker')}
-            </motion.div>
-
-            {titleLines.length > 0 && (
-              <h1 className="display mt-5 text-[clamp(2.1rem,4.6vw,4.4rem)] text-white">
-                {titleLines.map((line, i) => (
-                  <Fragment key={i}>
-                    {i > 0 && <br />}
-                    <span className="inline-block overflow-hidden align-bottom">
-                      <motion.span
-                        className={`inline-block ${i === titleLines.length - 1 && titleLines.length > 1 ? 'text-gradient-fade' : ''}`}
-                        initial={{ y: '110%' }}
-                        animate={{ y: 0 }}
-                        transition={{ duration: .9, delay: 1 + i * .12, ease: EASE }}
-                      >
-                        {line}
-                      </motion.span>
-                    </span>
-                  </Fragment>
-                ))}
-              </h1>
+        {/* ── Markazda mahsulot rasmi (slayd bo'lib almashadi, telefonda surish mumkin) ── */}
+        <motion.div
+          style={{ y: productY }}
+          className="pointer-events-none absolute inset-x-0 bottom-[24vh] top-[16vh] z-[5] flex items-center justify-center sm:bottom-[15vh] sm:top-[13vh]"
+        >
+          <div className="absolute bottom-[1%] left-1/2 h-10 w-[min(46vw,420px)] -translate-x-1/2 rounded-[100%] bg-black/35 blur-2xl" />
+          <AnimatePresence custom={direction} mode="popLayout" initial={false}>
+            {product && (
+              <motion.img
+                key={product.id}
+                src={product.images[0]}
+                alt={getLoc(product, 'title')}
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: .9, ease: EASE }}
+                drag={count > 1 ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.25}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -60) nextSlide();
+                  else if (info.offset.x > 60) prevSlide();
+                }}
+                className="pointer-events-auto relative h-full max-h-[640px] w-auto max-w-[78vw] cursor-grab object-contain drop-shadow-[0_45px_50px_rgba(0,0,0,.45)] active:cursor-grabbing"
+              />
             )}
+          </AnimatePresence>
+        </motion.div>
 
-            {subtitle && (
-              <motion.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: .7, delay: 1.25, ease: EASE }}
-                className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/75"
-              >
-                {subtitle}
-              </motion.p>
-            )}
+        {/* ── Kontent ── */}
+        <motion.div style={{ opacity: contentOpacity }} className="relative z-10 flex flex-1 flex-col px-5 pb-6 pt-28 sm:px-8 sm:pb-8 sm:pt-32 lg:px-12 lg:pb-10">
+          <div className="flex flex-1 items-start justify-between gap-6">
+            {/* Chap: kategoriya nomi, tavsif, tugma */}
+            <div className="max-w-[24rem] lg:mt-[7vh]">
+              {count > 1 && (
+                <div className="mb-6 flex gap-2">
+                  <button onClick={prevSlide} aria-label={ru ? 'Назад' : 'Oldingi'} className={roundBtn}><ArrowLeft className="h-4 w-4" /></button>
+                  <button onClick={nextSlide} aria-label={ru ? 'Вперёд' : 'Keyingi'} className={roundBtn}><ArrowRight className="h-4 w-4" /></button>
+                </div>
+              )}
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: .7, delay: 1.35, ease: EASE }}
-              className="mt-7 flex flex-wrap items-center gap-3"
-            >
-              <ArrowButton size="lg" onClick={handleCta}>
-                {buttonText || (language === 'ru' ? 'Получить консультацию' : 'Konsultatsiya olish')}
-              </ArrowButton>
-              <button onClick={() => onNavigate('/catalog')} className="btn-secondary-dark !hidden !min-h-14 !px-6 backdrop-blur-md sm:!inline-flex">
-                {t('catalog')}
-              </button>
-            </motion.div>
-          </div>
-
-          {/* Glass stat + spotlight cards */}
-          {activeProducts.length > 0 && (
-            <div className="hidden gap-3 sm:grid sm:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:justify-self-end lg:w-full lg:max-w-[620px]">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: .8, delay: 1.3, ease: EASE }}
-                  className="glass-dark rounded-[22px] p-4 sm:p-5"
-                >
-                  <div className="text-[2.1rem] font-medium leading-none tracking-[-0.04em] text-white sm:text-[2.5rem]">
-                    <CountUp value={inStockPct} suffix="%" />
-                  </div>
-                  <p className="mt-2 text-[11px] text-white/60">{language === 'ru' ? 'Моделей в наличии' : 'Modellar sotuvda'}</p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${inStockPct}%` }}
-                      transition={{ duration: 1.6, delay: 1.6, ease: EASE }}
-                      className="h-full rounded-full bg-white"
-                    />
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: .8, delay: 1.42, ease: EASE }}
-                  className="glass-dark relative rounded-[22px] p-4 sm:p-5"
-                >
-                  <svg viewBox="0 0 40 22" className="absolute right-4 top-4 h-6 w-11">
-                    <path d="M3 20 A17 17 0 0 1 37 20" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="3.5" strokeLinecap="round" />
-                    <motion.path
-                      d="M3 20 A17 17 0 0 1 37 20"
-                      fill="none"
-                      stroke="var(--lime)"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: Math.min(1, activeCats / Math.max(activeCats, 4)) }}
-                      transition={{ duration: 1.6, delay: 1.7, ease: EASE }}
-                    />
-                  </svg>
-                  <div className="text-[2.1rem] font-medium leading-none tracking-[-0.04em] text-white sm:text-[2.5rem]">
-                    <CountUp value={activeProducts.length} />
-                  </div>
-                  <p className="mt-2 text-[11px] text-white/60">
-                    {language === 'ru' ? `Моделей · ${activeCats} категории` : `Model · ${activeCats} kategoriya`}
-                  </p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: '100%' }}
-                      transition={{ duration: 1.6, delay: 1.75, ease: EASE }}
-                      className="h-full rounded-full bg-[var(--lime)]"
-                    />
-                  </div>
-                </motion.div>
-              </div>
-
-              {spotlight && (
-                <motion.button
-                  type="button"
-                  onClick={() => onNavigate(`/product/${spotlight.slug}`)}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: .9, delay: 1.5, ease: EASE }}
-                  className="glass-dark group grid grid-cols-[42%_1fr] gap-3 rounded-[24px] p-2.5 text-left"
-                >
-                  <div className="relative overflow-hidden rounded-[18px] bg-white/90">
-                    {spotlight.images?.[0] && (
-                      <img
-                        src={spotlight.images[0]}
-                        alt={getLoc(spotlight, 'title')}
-                        className="h-full min-h-[150px] w-full object-contain p-2 transition-transform duration-700 group-hover:scale-110"
-                      />
+              <AnimatePresence mode="wait">
+                {slide ? (
+                  <motion.div
+                    key={slide.category.id}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -16 }}
+                    transition={{ duration: .55, ease: EASE }}
+                  >
+                    <div className="kicker-dark">{String(current + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</div>
+                    <h1 className="display mt-5 text-[clamp(2.1rem,4.4vw,4rem)] text-white">{getLoc(slide.category, 'name')}</h1>
+                    {getLoc(slide.category, 'description') && (
+                      <p className="mt-4 hidden text-[15px] leading-relaxed text-white/85 sm:block">{getLoc(slide.category, 'description')}</p>
                     )}
-                    <span className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[var(--ink)]/70 text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
-                      <Play className="h-4 w-4 fill-current" />
-                    </span>
-                  </div>
-                  <div className="flex min-w-0 flex-col py-2 pr-2">
-                    <p className="line-clamp-3 text-[15px] font-medium leading-snug tracking-[-0.01em] text-white">{getLoc(spotlight, 'title')}</p>
-                    <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-white/55">{getLoc(spotlight, 'shortDesc')}</p>
-                    <div className="mt-auto flex items-center gap-2 pt-3">
-                      <span className="inline-flex h-8 items-center rounded-full bg-white px-3 text-[11px] font-semibold text-[var(--ink)]">{t('details')}</span>
-                      <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[var(--ink)] transition-transform duration-500 group-hover:rotate-45">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </div>
-                  </div>
-                </motion.button>
+                  </motion.div>
+                ) : (
+                  <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+                    <div className="h-7 w-24 animate-pulse rounded-full bg-white/10" />
+                    <div className="h-14 w-72 max-w-full animate-pulse rounded-2xl bg-white/10" />
+                    <div className="h-4 w-60 max-w-full animate-pulse rounded-full bg-white/10" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {product && (
+                <div className="mt-7 hidden sm:block">
+                  <ArrowButton onClick={() => onNavigate(`/product/${product.slug}`)}>
+                    {ru ? 'Подробнее' : "Batafsil ko'rish"}
+                  </ArrowButton>
+                </div>
               )}
             </div>
-          )}
-        </motion.div>
 
-        {/* Scroll cue */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-          className="pointer-events-none absolute bottom-5 left-1/2 z-20 hidden -translate-x-1/2 lg:block"
-        >
-          <div className="flex h-10 w-6 justify-center rounded-full border border-white/30 pt-2">
-            <motion.span
-              animate={{ y: [0, 12, 0], opacity: [1, .2, 1] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-2 w-1 rounded-full bg-white"
-            />
+            {/* O'ng: narx va hajm tanlash (kurtkadagi o'lcham tanlash kabi) */}
+            <div className="hidden min-w-[14rem] flex-col items-end text-right sm:flex lg:mt-[7vh]">
+              <AnimatePresence mode="wait">
+                {product && (
+                  <motion.div
+                    key={product.id}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: .45, ease: EASE }}
+                  >
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-white/65">{ru ? 'Цена' : 'Narxi'}</p>
+                    <p className="mt-1 whitespace-nowrap text-[clamp(1.6rem,2.6vw,2.4rem)] font-medium leading-none tracking-[-0.03em] text-white">
+                      {formatPrice(product, ru)}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {slide && slide.products.length > 1 && (
+                <>
+                  <p className="mt-7 text-[11px] text-white/75">{ru ? 'Выберите объём:' : 'Hajmni tanlang:'}</p>
+                  <div className="mt-3 flex max-w-[16rem] flex-wrap justify-end gap-2">
+                    {slide.products.map((p, i) => (
+                      <button
+                        key={p.id}
+                        onClick={() => pickVariant(i)}
+                        className={`h-11 min-w-11 rounded-full px-3 text-[12px] font-semibold transition-all ${
+                          i === variantIdx ? 'bg-white text-[var(--ink)] shadow-lg' : 'border border-white/35 bg-black/15 text-white hover:bg-white/20'
+                        }`}
+                      >
+                        {capacityLabel(p, i)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Markaz past: mahsulot nomi */}
+          <div className="pointer-events-none mx-auto mb-5 w-[min(90vw,30rem)] text-center sm:mb-0 sm:absolute sm:bottom-10 sm:left-1/2 sm:-translate-x-1/2">
+            <AnimatePresence mode="wait">
+              {product && (
+                <motion.p
+                  key={product.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: .45, ease: EASE }}
+                  className="text-[clamp(1rem,1.5vw,1.25rem)] font-medium leading-snug text-white drop-shadow"
+                >
+                  {getLoc(product, 'title')}
+                  <span className="mt-1 block text-[13px] font-normal text-white/75 sm:hidden">{formatPrice(product, ru)}</span>
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Pastki qator */}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <ArrowButton size="lg" onClick={onOpenConsultation}>
+                {ru ? 'Получить консультацию' : 'Konsultatsiya olish'}
+              </ArrowButton>
+              <button
+                onClick={() => onNavigate(slide ? `/catalog/${slide.category.slug}` : '/catalog')}
+                className="btn-secondary-dark !hidden !min-h-14 !px-6 backdrop-blur-md md:!inline-flex"
+              >
+                {t('catalog')}
+              </button>
+            </div>
+
+            {/* O'ng past: kategoriya tugmalari (kurtka ranglari kabi) */}
+            {count > 1 && (
+              <div className="flex items-center gap-2.5">
+                {slides.map((s, i) => {
+                  const active = i === current;
+                  const thumb = s.products[s.products.length - 1].images[0];
+                  return (
+                    <button
+                      key={s.category.id}
+                      onClick={() => go(i)}
+                      title={getLoc(s.category, 'name')}
+                      aria-label={getLoc(s.category, 'name')}
+                      className={`relative grid h-14 w-14 place-items-center overflow-hidden rounded-2xl border-2 transition-all duration-300 sm:h-16 sm:w-16 ${
+                        active ? 'scale-110 border-white shadow-xl' : 'border-white/30 opacity-80 hover:opacity-100'
+                      }`}
+                      style={{ background: THEMES[i % THEMES.length].swatch }}
+                    >
+                      <img src={thumb} alt="" className="h-[80%] w-[80%] object-contain" />
+                      {active && !paused && (
+                        <motion.span
+                          key={`progress-${current}-${variantIdx}`}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: AUTOPLAY_MS / 1000, ease: 'linear' }}
+                          className="absolute inset-x-0 bottom-0 h-1 origin-left bg-white"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </motion.div>
       </div>

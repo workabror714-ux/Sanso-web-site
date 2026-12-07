@@ -22,7 +22,6 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenConsultation }) => {
   const { language, setLanguage, t } = useLanguage();
   const { settings } = useData();
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeHomeSection, setActiveHomeSection] = useState('home');
   const rafRef = useRef<number | null>(null);
@@ -35,14 +34,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
     { label: t('projects'), path: '/projects', sectionId: 'projects-home' },
     { label: t('contact'), path: '/contact', sectionId: 'contact-home' },
   ], [language]);
-
-  // Navbar doim joyida qotib turadi; biroz scroll'dan keyin faqat shisha fon paydo bo'ladi.
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => { setMobileMenuOpen(false); }, [currentPath]);
 
@@ -113,7 +104,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
   };
 
   const phoneHref = settings.phone1 ? `tel:${settings.phone1.replace(/\s+/g, '')}` : undefined;
-  const solid = isScrolled || currentPath !== '/';
 
   const LangToggle = ({ compact = false }: { compact?: boolean }) => (
     <div className={`glass flex items-center rounded-full p-1 text-[11px] font-semibold ${compact ? '' : ''}`}>
@@ -141,9 +131,7 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
         className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
       >
         <div
-          className={`mx-auto flex max-w-[86rem] items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-6 ${
-            solid ? 'glass-dark shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)]' : 'border border-transparent'
-          }`}
+          className={`mx-auto flex max-w-[86rem] items-center justify-between gap-3 rounded-full py-2 pl-4 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-6 glass-dark shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)]`}
         >
           <button onClick={() => handleNavClick(navItems[0])} className="shrink-0" aria-label="SunSuv bosh sahifa">
             <SansoLogo />
