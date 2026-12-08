@@ -4,7 +4,6 @@ import { CategorySection } from '../components/CategorySection';
 import { FeaturedProducts } from '../components/FeaturedProducts';
 import { AboutSection } from '../components/AboutSection';
 import { WhySanso } from '../components/WhySanso';
-import { PartnersSection } from '../components/PartnersSection';
 import { ContactSection } from '../components/ContactSection';
 import { Product } from '../types';
 import { useSeo } from '../hooks/useSeo';
@@ -29,7 +28,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenConsultati
       <CategorySection onNavigate={onNavigate} />
       <FeaturedProducts onNavigate={onNavigate} onOpenLead={(prod) => onOpenConsultation(prod)} />
       <WhySanso />
-      <PartnersSection />
       <ContactSection />
     </div>
   );

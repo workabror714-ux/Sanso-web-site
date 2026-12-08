@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   LayoutDashboard, Users, ShoppingBag, FolderTree, Image as ImageIcon,
-  Handshake, Award, Settings, Bell, LogOut, Globe, Menu, X,
+  Settings, Bell, LogOut, Globe, Menu, X,
   CheckCheck, Sun, BarChart3
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -29,8 +29,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
     { label: 'Заявки CRM', path: '/admin/leads', icon: Users, badge: unreadLeadsCount },
     { label: 'Товары', path: '/admin/products', icon: ShoppingBag },
     { label: 'Категории', path: '/admin/categories', icon: FolderTree },
-    { label: 'Партнёры', path: '/admin/partners', icon: Handshake },
-    { label: 'Сертификаты', path: '/admin/certificates', icon: Award },
     { label: 'Медиафайлы', path: '/admin/media', icon: ImageIcon },
     { label: 'Настройки сайта', path: '/admin/settings', icon: Settings },
   ];

@@ -1,16 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
-  Category, Product, Partner, Certificate, SiteSettings, Lead, AdminNotification, LeadStatus
+  Category, Product, SiteSettings, Lead, AdminNotification, LeadStatus
 } from '@sanso/shared/types';
 import {
-  initialCategories, initialProducts, initialPartners, initialCertificates, initialSiteSettings, initialLeads
+  initialCategories, initialProducts, initialSiteSettings, initialLeads
 } from '@sanso/shared/data/initialData';
 
 interface DataContextType {
   categories: Category[];
   products: Product[];
-  partners: Partner[];
-  certificates: Certificate[];
   settings: SiteSettings;
   leads: Lead[];
   notifications: AdminNotification[];
@@ -29,10 +27,6 @@ interface DataContextType {
   updateCategory: (id: string, category: Partial<Category>) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
 
-  addPartner: (partner: Omit<Partner, 'id'>) => Promise<void>;
-  updatePartner: (id: string, partner: Partial<Partner>) => Promise<void>;
-  deletePartner: (id: string) => Promise<void>;
-
   updateSettings: (settings: Partial<SiteSettings>) => Promise<void>;
   markAllNotificationsRead: () => Promise<void>;
 }
@@ -42,8 +36,6 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [partners, setPartners] = useState<Partner[]>(initialPartners);
-  const [certificates, setCertificates] = useState<Certificate[]>(initialCertificates);
   const [settings, setSettings] = useState<SiteSettings>(initialSiteSettings);
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
@@ -53,12 +45,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
       const [
-        resCats, resProds, resParts, resCerts, resSetts
+        resCats, resProds, resSetts
       ] = await Promise.all([
         fetch('/api/categories').then(r => r.ok ? r.json() : null),
         fetch('/api/products').then(r => r.ok ? r.json() : null),
-        fetch('/api/partners').then(r => r.ok ? r.json() : null),
-        fetch('/api/certificates').then(r => r.ok ? r.json() : null),
         fetch('/api/settings').then(r => r.ok ? r.json() : null),
         // Leads and notifications are admin-only (401 for visitors); the
         // admin panel loads them through its own DataContext.
@@ -66,8 +56,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (resCats) setCategories(resCats);
       if (resProds) setProducts(resProds);
-      if (resParts) setPartners(resParts);
-      if (resCerts) setCertificates(resCerts);
       if (resSetts) setSettings(resSetts);
     } catch (err) {
       console.warn('API fetch error, using initial data', err);
@@ -214,38 +202,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {}
   };
 
-  const addPartner = async (partData: Omit<Partner, 'id'>) => {
-    try {
-      const res = await fetch('/api/partners', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(partData)
-      });
-      const newPart = await res.json();
-      setPartners(prev => [...prev, newPart]);
-    } catch (e) {
-      setPartners(prev => [...prev, { ...partData, id: `part-${Date.now()}` }]);
-    }
-  };
-
-  const updatePartner = async (id: string, partData: Partial<Partner>) => {
-    setPartners(prev => prev.map(p => p.id === id ? { ...p, ...partData } : p));
-    try {
-      await fetch(`/api/partners/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(partData)
-      });
-    } catch (e) {}
-  };
-
-  const deletePartner = async (id: string) => {
-    setPartners(prev => prev.filter(p => p.id !== id));
-    try {
-      await fetch(`/api/partners/${id}`, { method: 'DELETE' });
-    } catch (e) {}
-  };
-
   const updateSettings = async (newSettings: Partial<SiteSettings>) => {
     setSettings(prev => ({ ...prev, ...newSettings }));
     try {
@@ -266,11 +222,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <DataContext.Provider value={{
-      categories, products, partners, certificates, settings, leads, notifications, isLoading,
+      categories, products, settings, leads, notifications, isLoading,
       createLead, updateLeadStatus, markLeadRead, deleteLead,
       addProduct, updateProduct, deleteProduct,
       addCategory, updateCategory, deleteCategory,
-      addPartner, updatePartner, deletePartner,
       updateSettings, markAllNotificationsRead
     }}>
       {children}

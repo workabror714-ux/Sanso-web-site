@@ -714,56 +714,6 @@ async function startServer() {
     res.json({ success: true });
   });
 
-  // PARTNERS API
-  app.get('/api/partners', async (req, res) => {
-    const partners = await getAll('partners', `(data->>'sortOrder')::int NULLS LAST, seq ASC`);
-    res.json(partners);
-  });
-
-  app.post('/api/partners', requireAdminAuth, async (req, res) => {
-    const partner = { ...req.body, id: `part-${Date.now()}` };
-    await insertRow('partners', partner);
-    res.status(201).json(partner);
-  });
-
-  app.put('/api/partners/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    const updated = await patchRow('partners', id, req.body);
-    if (!updated) return res.status(404).json({ error: 'Hamkor topilmadi.' });
-    res.json(updated);
-  });
-
-  app.delete('/api/partners/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    await deleteRow('partners', id);
-    res.json({ success: true });
-  });
-
-  // CERTIFICATES API
-  app.get('/api/certificates', async (req, res) => {
-    const certificates = await getAll('certificates', `(data->>'sortOrder')::int NULLS LAST, seq ASC`);
-    res.json(certificates);
-  });
-
-  app.post('/api/certificates', requireAdminAuth, async (req, res) => {
-    const certificate = { ...req.body, id: req.body.id || `cert-${Date.now()}` };
-    await insertRow('certificates', certificate);
-    res.status(201).json(certificate);
-  });
-
-  app.put('/api/certificates/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    const updated = await patchRow('certificates', id, req.body);
-    if (!updated) return res.status(404).json({ error: 'Sertifikat topilmadi.' });
-    res.json(updated);
-  });
-
-  app.delete('/api/certificates/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    await deleteRow('certificates', id);
-    res.json({ success: true });
-  });
-
   // SETTINGS API
   // Public settings shape only — telegramBotToken/telegramChatId (and any
   // other secret field an admin may have saved into this same JSONB blob)

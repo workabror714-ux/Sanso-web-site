@@ -1,7 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { AboutSection } from '../components/AboutSection';
-import { CertificatesSection } from '../components/CertificatesSection';
 import { WhySanso } from '../components/WhySanso';
 import { ContactSection } from '../components/ContactSection';
 import { PageHero } from '../components/PageHero';
@@ -19,7 +18,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenConsulta
   useSeo({
     title: 'SunSuv haqida — Солнечный водонагреватель ishlab chiqaruvchisi',
     description:
-      'SunSuv — Ўзбекистондаги расмий солнечный водонагреватель дистрибьютори. Kompaniya tarixi, sertifikatlar va afzalliklar.',
+      'SunSuv — Ўзбекистондаги расмий солнечный водонагреватель дистрибьютори. Kompaniya tarixi va afzalliklar.',
     path: '/about',
   });
 
@@ -36,7 +35,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenConsulta
         <ArrowButton onClick={onOpenConsultation}>{t('consultation')}</ArrowButton>
       </PageHero>
       <AboutSection onNavigate={onNavigate} />
-      <CertificatesSection />
       <WhySanso />
       <ContactSection />
     </div>

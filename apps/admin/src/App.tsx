@@ -8,8 +8,6 @@ import { AdminAnalytics } from './pages/AdminAnalytics';
 import { AdminLeads } from './pages/AdminLeads';
 import { AdminProducts } from './pages/AdminProducts';
 import { AdminCategories } from './pages/AdminCategories';
-import { AdminPartners } from './pages/AdminPartners';
-import { AdminCertificates } from './pages/AdminCertificates';
 import { AdminMedia } from './pages/AdminMedia';
 import { AdminSettings } from './pages/AdminSettings';
 import { AdminLogin } from './pages/AdminLogin';
@@ -57,10 +55,6 @@ const AdminRouter: React.FC = () => {
         return <AdminProducts />;
       case '/admin/categories':
         return <AdminCategories />;
-      case '/admin/partners':
-        return <AdminPartners />;
-      case '/admin/certificates':
-        return <AdminCertificates />;
       case '/admin/media':
         return <AdminMedia />;
       case '/admin/settings':

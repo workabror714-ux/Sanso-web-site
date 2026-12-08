@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
-  Category, Product, Partner, Certificate, SiteSettings, Lead, AdminNotification, LeadStatus
+  Category, Product, SiteSettings, Lead, AdminNotification, LeadStatus
 } from '@sanso/shared/types';
 import {
-  initialCategories, initialProducts, initialPartners, initialCertificates, initialSiteSettings, initialLeads
+  initialCategories, initialProducts, initialSiteSettings, initialLeads
 } from '@sanso/shared/data/initialData';
 
 // Every mutating admin API call (and the two reads below that expose
@@ -12,7 +12,7 @@ import {
 // whatever was entered as the password on the admin login screen (see
 // AuthContext.tsx) — the server checks it against the ADMIN_API_KEY
 // environment variable. Public, read-only endpoints (categories,
-// products, partners, certificates,
+// products,
 // settings) are intentionally left as plain fetch() below since the
 // public site and the Telegram mini app also need to read them without
 // any admin session.
@@ -30,8 +30,6 @@ function adminFetch(url: string, options: RequestInit = {}) {
 interface DataContextType {
   categories: Category[];
   products: Product[];
-  partners: Partner[];
-  certificates: Certificate[];
   settings: SiteSettings;
   leads: Lead[];
   notifications: AdminNotification[];
@@ -50,14 +48,6 @@ interface DataContextType {
   updateCategory: (id: string, category: Partial<Category>) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
 
-  addPartner: (partner: Omit<Partner, 'id'>) => Promise<void>;
-  updatePartner: (id: string, partner: Partial<Partner>) => Promise<void>;
-  deletePartner: (id: string) => Promise<void>;
-
-  addCertificate: (certificate: Omit<Certificate, 'id'>) => Promise<void>;
-  updateCertificate: (id: string, certificate: Partial<Certificate>) => Promise<void>;
-  deleteCertificate: (id: string) => Promise<void>;
-
   updateSettings: (settings: Partial<SiteSettings>) => Promise<void>;
   markAllNotificationsRead: () => Promise<void>;
 }
@@ -67,8 +57,6 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [partners, setPartners] = useState<Partner[]>(initialPartners);
-  const [certificates, setCertificates] = useState<Certificate[]>(initialCertificates);
   const [settings, setSettings] = useState<SiteSettings>(initialSiteSettings);
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
@@ -82,12 +70,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const hasKey = !!localStorage.getItem('sanso_admin_key');
       const authed = (url: string) => hasKey ? adminFetch(url).then(r => r.ok ? r.json() : null) : Promise.resolve(null);
       const [
-        resCats, resProds, resParts, resCerts, resSetts, resLeads, resNotifs
+        resCats, resProds, resSetts, resLeads, resNotifs
       ] = await Promise.all([
         fetch('/api/categories').then(r => r.ok ? r.json() : null),
         fetch('/api/products').then(r => r.ok ? r.json() : null),
-        fetch('/api/partners').then(r => r.ok ? r.json() : null),
-        fetch('/api/certificates').then(r => r.ok ? r.json() : null),
         // Full settings (incl. Telegram token/chat id) — admin-only, auth'd.
         authed('/api/admin/settings'),
         // Leads and notifications carry customer contact details —
@@ -98,8 +84,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (resCats) setCategories(resCats);
       if (resProds) setProducts(resProds);
-      if (resParts) setPartners(resParts);
-      if (resCerts) setCertificates(resCerts);
       if (resSetts) setSettings(resSetts);
       if (resLeads) setLeads(resLeads);
       if (resNotifs) setNotifications(resNotifs);
@@ -250,70 +234,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {}
   };
 
-  const addPartner = async (partData: Omit<Partner, 'id'>) => {
-    try {
-      const res = await adminFetch('/api/partners', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(partData)
-      });
-      const newPart = await res.json();
-      setPartners(prev => [...prev, newPart]);
-    } catch (e) {
-      setPartners(prev => [...prev, { ...partData, id: `part-${Date.now()}` }]);
-    }
-  };
-
-  const updatePartner = async (id: string, partData: Partial<Partner>) => {
-    setPartners(prev => prev.map(p => p.id === id ? { ...p, ...partData } : p));
-    try {
-      await adminFetch(`/api/partners/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(partData)
-      });
-    } catch (e) {}
-  };
-
-  const deletePartner = async (id: string) => {
-    setPartners(prev => prev.filter(p => p.id !== id));
-    try {
-      await adminFetch(`/api/partners/${id}`, { method: 'DELETE' });
-    } catch (e) {}
-  };
-
-  const addCertificate = async (certData: Omit<Certificate, 'id'>) => {
-    try {
-      const res = await adminFetch('/api/certificates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(certData)
-      });
-      const newCert = await res.json();
-      setCertificates(prev => [...prev, newCert]);
-    } catch (e) {
-      setCertificates(prev => [...prev, { ...certData, id: `cert-${Date.now()}` }]);
-    }
-  };
-
-  const updateCertificate = async (id: string, certData: Partial<Certificate>) => {
-    setCertificates(prev => prev.map(c => c.id === id ? { ...c, ...certData } : c));
-    try {
-      await adminFetch(`/api/certificates/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(certData)
-      });
-    } catch (e) {}
-  };
-
-  const deleteCertificate = async (id: string) => {
-    setCertificates(prev => prev.filter(c => c.id !== id));
-    try {
-      await adminFetch(`/api/certificates/${id}`, { method: 'DELETE' });
-    } catch (e) {}
-  };
-
   const updateSettings = async (newSettings: Partial<SiteSettings>) => {
     setSettings(prev => ({ ...prev, ...newSettings }));
     try {
@@ -334,12 +254,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <DataContext.Provider value={{
-      categories, products, partners, certificates, settings, leads, notifications, isLoading,
+      categories, products, settings, leads, notifications, isLoading,
       createLead, updateLeadStatus, markLeadRead, deleteLead,
       addProduct, updateProduct, deleteProduct,
       addCategory, updateCategory, deleteCategory,
-      addPartner, updatePartner, deletePartner,
-      addCertificate, updateCertificate, deleteCertificate,
       updateSettings, markAllNotificationsRead
     }}>
       {children}
