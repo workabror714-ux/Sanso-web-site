@@ -27,8 +27,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     { label: t('home'), path: '/' },
     { label: t('catalog'), path: '/catalog' },
     { label: t('about'), path: '/about' },
-    { label: t('services'), path: '/services' },
-    { label: t('projects'), path: '/projects' },
     { label: t('contact'), path: '/contact' },
   ];
 

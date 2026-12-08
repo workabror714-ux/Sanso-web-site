@@ -1,10 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
-  Category, Product, HeroBanner, Service, Project, Partner, Certificate, SiteSettings, Lead, AdminNotification, LeadStatus
+  Category, Product, Partner, Certificate, SiteSettings, Lead, AdminNotification, LeadStatus
 } from '@sanso/shared/types';
 import {
-  initialCategories, initialProducts, initialHeroBanners, initialServices,
-  initialProjects, initialPartners, initialCertificates, initialSiteSettings, initialLeads
+  initialCategories, initialProducts, initialPartners, initialCertificates, initialSiteSettings, initialLeads
 } from '@sanso/shared/data/initialData';
 
 // Every mutating admin API call (and the two reads below that expose
@@ -13,7 +12,7 @@ import {
 // whatever was entered as the password on the admin login screen (see
 // AuthContext.tsx) — the server checks it against the ADMIN_API_KEY
 // environment variable. Public, read-only endpoints (categories,
-// products, banners, services, projects, partners, certificates,
+// products, partners, certificates,
 // settings) are intentionally left as plain fetch() below since the
 // public site and the Telegram mini app also need to read them without
 // any admin session.
@@ -31,9 +30,6 @@ function adminFetch(url: string, options: RequestInit = {}) {
 interface DataContextType {
   categories: Category[];
   products: Product[];
-  banners: HeroBanner[];
-  services: Service[];
-  projects: Project[];
   partners: Partner[];
   certificates: Certificate[];
   settings: SiteSettings;
@@ -54,16 +50,6 @@ interface DataContextType {
   updateCategory: (id: string, category: Partial<Category>) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
 
-  updateBanners: (banners: HeroBanner[]) => Promise<void>;
-
-  addService: (service: Omit<Service, 'id'>) => Promise<void>;
-  updateService: (id: string, service: Partial<Service>) => Promise<void>;
-  deleteService: (id: string) => Promise<void>;
-
-  addProject: (project: Omit<Project, 'id'>) => Promise<void>;
-  updateProject: (id: string, project: Partial<Project>) => Promise<void>;
-  deleteProject: (id: string) => Promise<void>;
-
   addPartner: (partner: Omit<Partner, 'id'>) => Promise<void>;
   updatePartner: (id: string, partner: Partial<Partner>) => Promise<void>;
   deletePartner: (id: string) => Promise<void>;
@@ -81,9 +67,6 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [banners, setBanners] = useState<HeroBanner[]>(initialHeroBanners);
-  const [services, setServices] = useState<Service[]>(initialServices);
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [partners, setPartners] = useState<Partner[]>(initialPartners);
   const [certificates, setCertificates] = useState<Certificate[]>(initialCertificates);
   const [settings, setSettings] = useState<SiteSettings>(initialSiteSettings);
@@ -99,13 +82,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const hasKey = !!localStorage.getItem('sanso_admin_key');
       const authed = (url: string) => hasKey ? adminFetch(url).then(r => r.ok ? r.json() : null) : Promise.resolve(null);
       const [
-        resCats, resProds, resBanners, resServs, resProjs, resParts, resCerts, resSetts, resLeads, resNotifs
+        resCats, resProds, resParts, resCerts, resSetts, resLeads, resNotifs
       ] = await Promise.all([
         fetch('/api/categories').then(r => r.ok ? r.json() : null),
         fetch('/api/products').then(r => r.ok ? r.json() : null),
-        fetch('/api/banners').then(r => r.ok ? r.json() : null),
-        fetch('/api/services').then(r => r.ok ? r.json() : null),
-        fetch('/api/projects').then(r => r.ok ? r.json() : null),
         fetch('/api/partners').then(r => r.ok ? r.json() : null),
         fetch('/api/certificates').then(r => r.ok ? r.json() : null),
         // Full settings (incl. Telegram token/chat id) — admin-only, auth'd.
@@ -118,9 +98,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (resCats) setCategories(resCats);
       if (resProds) setProducts(resProds);
-      if (resBanners) setBanners(resBanners);
-      if (resServs) setServices(resServs);
-      if (resProjs) setProjects(resProjs);
       if (resParts) setPartners(resParts);
       if (resCerts) setCertificates(resCerts);
       if (resSetts) setSettings(resSetts);
@@ -273,81 +250,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {}
   };
 
-  const updateBanners = async (newBanners: HeroBanner[]) => {
-    setBanners(newBanners);
-    try {
-      await adminFetch('/api/banners', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newBanners)
-      });
-    } catch (e) {}
-  };
-
-  const addService = async (servData: Omit<Service, 'id'>) => {
-    try {
-      const res = await adminFetch('/api/services', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(servData)
-      });
-      const newServ = await res.json();
-      setServices(prev => [...prev, newServ]);
-    } catch (e) {
-      setServices(prev => [...prev, { ...servData, id: `serv-${Date.now()}` }]);
-    }
-  };
-
-  const updateService = async (id: string, servData: Partial<Service>) => {
-    setServices(prev => prev.map(s => s.id === id ? { ...s, ...servData } : s));
-    try {
-      await adminFetch(`/api/services/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(servData)
-      });
-    } catch (e) {}
-  };
-
-  const deleteService = async (id: string) => {
-    setServices(prev => prev.filter(s => s.id !== id));
-    try {
-      await adminFetch(`/api/services/${id}`, { method: 'DELETE' });
-    } catch (e) {}
-  };
-
-  const addProject = async (projData: Omit<Project, 'id'>) => {
-    try {
-      const res = await adminFetch('/api/projects', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(projData)
-      });
-      const newProj = await res.json();
-      setProjects(prev => [newProj, ...prev]);
-    } catch (e) {
-      setProjects(prev => [{ ...projData, id: `proj-${Date.now()}` }, ...prev]);
-    }
-  };
-
-  const updateProject = async (id: string, projData: Partial<Project>) => {
-    setProjects(prev => prev.map(p => p.id === id ? { ...p, ...projData } : p));
-    try {
-      await adminFetch(`/api/projects/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(projData)
-      });
-    } catch (e) {}
-  };
-
-  const deleteProject = async (id: string) => {
-    setProjects(prev => prev.filter(p => p.id !== id));
-    try {
-      await adminFetch(`/api/projects/${id}`, { method: 'DELETE' });
-    } catch (e) {}
-  };
-
   const addPartner = async (partData: Omit<Partner, 'id'>) => {
     try {
       const res = await adminFetch('/api/partners', {
@@ -432,13 +334,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <DataContext.Provider value={{
-      categories, products, banners, services, projects, partners, certificates, settings, leads, notifications, isLoading,
+      categories, products, partners, certificates, settings, leads, notifications, isLoading,
       createLead, updateLeadStatus, markLeadRead, deleteLead,
       addProduct, updateProduct, deleteProduct,
       addCategory, updateCategory, deleteCategory,
-      updateBanners,
-      addService, updateService, deleteService,
-      addProject, updateProject, deleteProject,
       addPartner, updatePartner, deletePartner,
       addCertificate, updateCertificate, deleteCertificate,
       updateSettings, markAllNotificationsRead

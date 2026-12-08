@@ -31,8 +31,6 @@ export const Header: React.FC<HeaderProps> = ({ currentPath, onNavigate, onOpenC
     { label: t('home'), path: '/', sectionId: 'home' },
     { label: t('catalog'), path: '/catalog', sectionId: 'catalog-home' },
     { label: t('about'), path: '/about', sectionId: 'about-home' },
-    { label: t('services'), path: '/services', sectionId: 'services-home' },
-    { label: t('projects'), path: '/projects', sectionId: 'projects-home' },
     { label: t('contact'), path: '/contact', sectionId: 'contact-home' },
   ], [language]);
 

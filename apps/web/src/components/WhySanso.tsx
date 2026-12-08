@@ -7,7 +7,7 @@ import { CountUp, FadeUp, SectionHeading, SunMark } from './ui';
 
 export const WhySanso: React.FC = () => {
   const { language, t } = useLanguage();
-  const { products, categories, projects } = useData();
+  const { products, categories } = useData();
 
   const benefits = [
     { uz: 'Bosimli va bosimsiz', ru: 'Напорные и безнапорные', duz: 'Suv tizimingizga mos konfiguratsiya.', dru: 'Конфигурация под ваш водопровод.', icon: Droplets },
@@ -20,7 +20,6 @@ export const WhySanso: React.FC = () => {
   const stats = [
     { value: products.filter((p) => p.active !== false).length, uz: 'Model katalogda', ru: 'Моделей в каталоге' },
     { value: categories.filter((c) => c.active).length, uz: 'Kategoriya', ru: 'Категорий' },
-    { value: projects.filter((p) => p.active).length, uz: 'Loyiha', ru: 'Проектов' },
   ].filter((s) => s.value > 0);
 
   return (

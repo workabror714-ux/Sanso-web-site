@@ -34,7 +34,7 @@ const Word: React.FC<{ children: string; progress: any; range: [number, number] 
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
   const { language, getLoc } = useLanguage();
-  const { projects, categories, products } = useData();
+  const { categories, products } = useData();
 
   const statement = language === 'ru'
     ? 'Мы делаем солнечную энергию доступной: горячая вода для дома и бизнеса — бесплатно от солнца, каждый день.'
@@ -48,7 +48,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
   ];
 
   const images = [
-    ...projects.filter((p) => p.active && p.imageUrl).map((p) => p.imageUrl),
     ...categories.filter((c) => c.active && c.imageUrl).map((c) => c.imageUrl as string),
     ...products.filter((p) => p.active !== false && p.images?.[0]).map((p) => p.images[0]),
   ].slice(0, 2);

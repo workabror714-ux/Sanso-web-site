@@ -7,8 +7,6 @@ import { LeadModal } from './components/LeadModal';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { ProjectsPage } from './pages/ProjectsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -66,10 +64,6 @@ const WebRouter: React.FC = () => {
     switch (currentPath) {
       case '/catalog':
         return <CatalogPage onNavigate={navigate} onOpenConsultation={handleOpenConsultation} />;
-      case '/services':
-        return <ServicesPage onNavigate={navigate} onOpenConsultation={() => handleOpenConsultation()} />;
-      case '/projects':
-        return <ProjectsPage onNavigate={navigate} onOpenConsultation={() => handleOpenConsultation()} />;
       case '/about':
         return <AboutPage onNavigate={navigate} onOpenConsultation={() => handleOpenConsultation()} />;
       case '/contact':

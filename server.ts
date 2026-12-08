@@ -211,19 +211,6 @@ async function updateSettings<T = any>(patch: Record<string, unknown>): Promise<
   return updated as T;
 }
 
-/** Replaces the entire hero_banners table contents (matches the old PUT /api/banners semantics). */
-async function replaceAllBanners<T extends { id: string }>(banners: T[]): Promise<T[]> {
-  const sql = getSql();
-  const statements = [
-    sql.query('DELETE FROM hero_banners'),
-    ...banners.map((banner) =>
-      sql.query(`INSERT INTO hero_banners (id, data) VALUES ($1, $2)`, [banner.id, JSON.stringify(banner)])
-    ),
-  ];
-  await sql.transaction(statements);
-  return banners;
-}
-
 async function sendTelegramNotification(lead: any) {
   // Bot token / chat id are admin-configurable via Sayt Sozlamalari (stored in
   // site_settings, field names telegramBotToken/telegramChatId). Vercel env
@@ -724,67 +711,6 @@ async function startServer() {
   app.delete('/api/categories/:id', requireAdminAuth, async (req, res) => {
     const { id } = req.params;
     await deleteRow('categories', id);
-    res.json({ success: true });
-  });
-
-  // HERO BANNERS API
-  app.get('/api/banners', async (req, res) => {
-    const banners = await getAll('hero_banners', `(data->>'sortOrder')::int NULLS LAST, seq ASC`);
-    res.json(banners);
-  });
-
-  app.put('/api/banners', requireAdminAuth, async (req, res) => {
-    const banners = await replaceAllBanners(req.body);
-    res.json(banners);
-  });
-
-  // SERVICES API
-  app.get('/api/services', async (req, res) => {
-    const services = await getAll('services', `(data->>'sortOrder')::int NULLS LAST, seq ASC`);
-    res.json(services);
-  });
-
-  app.post('/api/services', requireAdminAuth, async (req, res) => {
-    const service = { ...req.body, id: `serv-${Date.now()}` };
-    await insertRow('services', service);
-    res.status(201).json(service);
-  });
-
-  app.put('/api/services/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    const updated = await patchRow('services', id, req.body);
-    if (!updated) return res.status(404).json({ error: 'Xizmat topilmadi.' });
-    res.json(updated);
-  });
-
-  app.delete('/api/services/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    await deleteRow('services', id);
-    res.json({ success: true });
-  });
-
-  // PROJECTS API
-  app.get('/api/projects', async (req, res) => {
-    const projects = await getAll('projects', 'seq DESC');
-    res.json(projects);
-  });
-
-  app.post('/api/projects', requireAdminAuth, async (req, res) => {
-    const project = { ...req.body, id: `proj-${Date.now()}` };
-    await insertRow('projects', project);
-    res.status(201).json(project);
-  });
-
-  app.put('/api/projects/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    const updated = await patchRow('projects', id, req.body);
-    if (!updated) return res.status(404).json({ error: 'Loyiha topilmadi.' });
-    res.json(updated);
-  });
-
-  app.delete('/api/projects/:id', requireAdminAuth, async (req, res) => {
-    const { id } = req.params;
-    await deleteRow('projects', id);
     res.json({ success: true });
   });
 

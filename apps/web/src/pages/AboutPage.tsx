@@ -1,6 +1,5 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { useData } from '../context/DataContext';
 import { AboutSection } from '../components/AboutSection';
 import { CertificatesSection } from '../components/CertificatesSection';
 import { WhySanso } from '../components/WhySanso';
@@ -16,7 +15,6 @@ interface AboutPageProps {
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenConsultation }) => {
   const { language, t } = useLanguage();
-  const { projects, banners } = useData();
 
   useSeo({
     title: 'SunSuv haqida — Солнечный водонагреватель ishlab chiqaruvchisi',
@@ -25,14 +23,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onOpenConsulta
     path: '/about',
   });
 
-  const image = (banners.find((b) => b.active) || banners[0])?.bgImageUrl || projects.find((p) => p.active && p.imageUrl)?.imageUrl;
-
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <PageHero
         kicker={t('aboutKicker')}
         title={t('about')}
-        image={image}
         crumbs={[{ label: t('home'), onClick: () => onNavigate('/') }, { label: t('about') }]}
         subtitle={language === 'ru'
           ? 'SunSuv предлагает солнечные водонагреватели и коллекторные системы для частных и коммерческих объектов.'

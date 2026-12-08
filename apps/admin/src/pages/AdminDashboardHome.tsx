@@ -10,7 +10,7 @@ interface AdminDashboardHomeProps {
 }
 
 export const AdminDashboardHome: React.FC<AdminDashboardHomeProps> = ({ onNavigate }) => {
-  const { leads, products, categories, services, projects } = useData();
+  const { leads, products, categories } = useData();
 
   const totalLeads = leads.length;
   const unreadLeads = leads.filter(l => !l.isRead).length;
